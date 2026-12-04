@@ -21,6 +21,7 @@ export interface ClaimedJob {
     pullNumber: number;
     headSha: string;
     baseRef: string;
+    prAuthor?: string | null;
     installationId: bigint | null;
     status: string;
     githubCheckRunId: bigint | null;
@@ -142,6 +143,7 @@ export function createPrismaJobRepository(prisma: PrismaClient): JobRepository {
               pullNumber: updated.reviewRun.pullNumber,
               headSha: updated.reviewRun.headSha,
               baseRef: updated.reviewRun.baseRef,
+              prAuthor: updated.reviewRun.prAuthor,
               installationId: updated.reviewRun.installationId,
               status: updated.reviewRun.status,
               githubCheckRunId: updated.reviewRun.githubCheckRunId,

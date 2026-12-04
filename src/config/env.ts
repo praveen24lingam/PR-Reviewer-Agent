@@ -37,6 +37,10 @@ const envSchema = z
       .enum(['true', 'false'])
       .default('false')
       .transform((v) => v === 'true'),
+    SLACK_BOT_TOKEN: z.string().optional(),
+    SLACK_DEFAULT_CHANNEL: z.string().optional(),
+    SLACK_MAINTAINER_ID: z.string().optional(),
+    SLACK_USER_MAP_JSON: z.string().default('{}'),
   })
   .superRefine((data, ctx) => {
     if (!data.PRIVATE_KEY && !data.PRIVATE_KEY_PATH) {
@@ -87,6 +91,28 @@ const envSchema = z
         code: 'custom',
         path: ['SELECTED_CI_CHECKS_JSON'],
         message: 'SELECTED_CI_CHECKS_JSON must be valid JSON',
+      });
+    }
+
+    try {
+      const userMap: unknown = JSON.parse(data.SLACK_USER_MAP_JSON);
+      if (
+        typeof userMap !== 'object' ||
+        userMap === null ||
+        Array.isArray(userMap) ||
+        !Object.values(userMap).every((v) => typeof v === 'string')
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['SLACK_USER_MAP_JSON'],
+          message: 'SLACK_USER_MAP_JSON must be a JSON object mapping GitHub logins to Slack IDs',
+        });
+      }
+    } catch {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SLACK_USER_MAP_JSON'],
+        message: 'SLACK_USER_MAP_JSON must be valid JSON',
       });
     }
   });

@@ -26,6 +26,7 @@ const testEnv: AppEnv = {
   JOB_LEASE_SECONDS: 300,
   MAX_JOB_ATTEMPTS: 4,
   POST_PR_COMMENT: false,
+  SLACK_USER_MAP_JSON: '{}',
 };
 
 const rawPayload = JSON.stringify({
