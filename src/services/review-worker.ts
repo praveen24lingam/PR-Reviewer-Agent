@@ -18,7 +18,13 @@ import type { ClaimedJob, JobRepository } from '../jobs/job-repository.js';
 import type { FreshnessResult, JobProcessorDeps, PublishResult } from '../jobs/processor.js';
 import type { SafeLogger } from '../observability/logger.js';
 import type { SlackNotifier } from '../observability/slack.js';
-import type { Finding, Reviewer, ReviewResult } from '../reviewer/reviewer.interface.js';
+import type { LearningStore } from '../rag/learning-store.js';
+import type {
+  Finding,
+  PromptLearning,
+  Reviewer,
+  ReviewResult,
+} from '../reviewer/reviewer.interface.js';
 import { AppError, describeError } from '../utils/errors.js';
 import { decideOutcome, type OutcomeDecision } from './outcome.js';
 import { checkPrFreshness, staleRunStatus, verifyPrFreshnessAndPublish } from './publish-result.js';
@@ -33,6 +39,7 @@ export interface ReviewWorkerDeps {
   appId: number;
   postPrComment?: boolean;
   slackNotifier?: SlackNotifier;
+  learningStore?: LearningStore;
   logger: SafeLogger;
   now?: () => Date;
 }
@@ -337,6 +344,32 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
       job.reviewRun.pullNumber,
     );
 
+    let learnings: PromptLearning[] = [];
+    if (deps.learningStore && files.length > 0) {
+      try {
+        const retrieved = await deps.learningStore.retrieveRelevantLearnings({
+          repositoryFullName: job.reviewRun.repositoryFullName,
+          files: files.slice(0, 15).map((file) => ({
+            path: file.path,
+            patch: file.patch ?? '',
+          })),
+        });
+        learnings = retrieved.map((item) => ({
+          kind: item.kind,
+          filePath: item.filePath,
+          title: item.title,
+          lesson: item.lesson,
+        }));
+      } catch (error) {
+        deps.logger.warn('Failed to retrieve RAG learnings (continuing without memory)', {
+          jobId: job.id,
+          reviewRunId: job.reviewRunId,
+          pullNumber: job.reviewRun.pullNumber,
+          ...describeError(error),
+        });
+      }
+    }
+
     const orchestration = await runReviewOrchestration(
       {
         repositoryFullName: job.reviewRun.repositoryFullName,
@@ -344,6 +377,7 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
         headSha: job.reviewRun.headSha,
         files,
         truncatedByApiCap,
+        ...(learnings.length > 0 ? { learnings } : {}),
       },
       deps.reviewer,
     );

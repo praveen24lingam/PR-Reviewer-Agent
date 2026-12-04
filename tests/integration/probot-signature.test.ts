@@ -27,6 +27,8 @@ const testEnv: AppEnv = {
   MAX_JOB_ATTEMPTS: 4,
   POST_PR_COMMENT: false,
   SLACK_USER_MAP_JSON: '{}',
+  RAG_ENABLED: true,
+  EMBEDDING_MODEL: 'text-embedding-004',
 };
 
 const rawPayload = JSON.stringify({

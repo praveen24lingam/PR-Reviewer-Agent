@@ -69,3 +69,25 @@ model ReviewJob {
   // on (review_run_id) WHERE status = 'running'. Prisma cannot model it; keep it.
   @@map("review_jobs")
 }
+
+model ReviewLearning {
+  id                 String   @id @default(uuid()) @db.Uuid
+  repositoryId       BigInt   @map("repository_id")
+  repositoryFullName String   @map("repository_full_name")
+  pullNumber         Int      @map("pull_number")
+  filePath           String   @map("file_path")
+  kind               String
+  title              String
+  lesson             String
+  codeContext        String?  @map("code_context")
+  sourceCommentId    BigInt?  @unique @map("source_comment_id")
+  author             String?
+  score              Int      @default(1)
+  embedding          Float[]  @default([])
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([repositoryFullName, createdAt])
+  @@index([repositoryId, pullNumber])
+  @@map("review_learnings")
+}

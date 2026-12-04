@@ -41,6 +41,11 @@ const envSchema = z
     SLACK_DEFAULT_CHANNEL: z.string().optional(),
     SLACK_MAINTAINER_ID: z.string().optional(),
     SLACK_USER_MAP_JSON: z.string().default('{}'),
+    RAG_ENABLED: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((v) => v === 'true'),
+    EMBEDDING_MODEL: z.string().min(1).default('text-embedding-004'),
   })
   .superRefine((data, ctx) => {
     if (!data.PRIVATE_KEY && !data.PRIVATE_KEY_PATH) {
