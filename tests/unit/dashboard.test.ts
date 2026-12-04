@@ -83,7 +83,7 @@ describe('createDashboardHandler & renderDashboardHtml', () => {
     ];
 
     const html = renderDashboardHtml(runs, new Date('2026-12-04T15:00:00Z'));
-    expect(html).toContain('NavGurukul PR Reviewer');
+    expect(html).toContain('ReviewPilot');
     expect(html).toContain('Needs human review');
     expect(html).toContain('30-Day Review Activity');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');

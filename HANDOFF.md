@@ -1,4 +1,4 @@
-# NavGurukul PR Reviewer — Maintainer Handoff & Acceptance Report
+# ReviewPilot — Maintainer Handoff & Acceptance Report
 
 ## 1. Architecture Summary
 

@@ -1,4 +1,4 @@
-# Render Blueprint for NavGurukul PR Reviewer (Demo / Best-Effort Only)
+# Render Blueprint for ReviewPilot (Demo / Best-Effort Only)
 # IMPORTANT: Render Free spins down after 15 minutes of inactivity.
 # In-process timers (15-minute CI deadline) will NOT fire while sleeping.
 # Use an always-on NavGurukul host (or approved paid plan) for the 1-week pilot.

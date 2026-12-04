@@ -9,7 +9,7 @@ async function main(): Promise<void> {
   const logger = createLogger();
   const env = loadEnv();
 
-  logger.info('Starting NavGurukul PR Reviewer', {
+  logger.info('Starting ReviewPilot', {
     nodeEnv: env.NODE_ENV,
     port: env.PORT,
     reviewerMode: env.REVIEWER_MODE,

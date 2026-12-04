@@ -1,4 +1,4 @@
-# Multi-stage Dockerfile for NavGurukul PR Reviewer (Node.js 26 LTS)
+# Multi-stage Dockerfile for ReviewPilot (Node.js 26 LTS)
 FROM node:26-bookworm-slim AS builder
 
 WORKDIR /app

@@ -1,4 +1,4 @@
-# Workspace Rules — NavGurukul PR Reviewer
+# Workspace Rules — ReviewPilot
 
 These instructions are always applicable when working in this repository.
 
