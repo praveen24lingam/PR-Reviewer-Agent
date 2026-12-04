@@ -129,4 +129,32 @@ export function registerWebhookHandlers(app: Probot, deps: WebhookDependencies):
       );
     },
   );
+
+  app.on(
+    ['pull_request_review_comment.created', 'pull_request_review_comment.edited'],
+    async (context) => {
+      const { payload } = context;
+
+      await processReviewCommentWebhook(
+        {
+          deliveryId: context.id,
+          action: payload.action,
+          repositoryId: payload.repository.id,
+          repositoryFullName: payload.repository.full_name,
+          pullNumber: payload.pull_request.number,
+          commentId: payload.comment.id,
+          filePath: payload.comment.path,
+          body: payload.comment.body,
+          diffHunk: payload.comment.diff_hunk,
+          author: payload.comment.user?.login ?? null,
+          authorType: payload.comment.user?.type ?? null,
+        },
+        {
+          pilotConfig: deps.pilotConfig,
+          ...(deps.learningStore ? { learningStore: deps.learningStore } : {}),
+          logger: deps.logger,
+        },
+      );
+    },
+  );
 }
