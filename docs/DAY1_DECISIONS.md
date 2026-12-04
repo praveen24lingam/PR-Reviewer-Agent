@@ -6,15 +6,15 @@ Fill this with the NavGurukul maintainer. Values that are not known should remai
 
 | Decision | Value | Owner | Status |
 |---|---|---|---|
-| Pilot repository (`OWNER/REPO`) | `PENDING` | Maintainer | Open |
+| Pilot repository (`OWNER/REPO`) | `praveen24lingam/PR-Reviewer-Agent` | Maintainer | Confirmed |
 | Repository numeric ID | `PENDING` | Developer / API lookup | Open |
-| Target/base branch | `PENDING` | Maintainer | Open |
-| Maintainer responsible for pilot | `PENDING` | NavGurukul | Open |
-| Selected CI check-run names (exact) | `PENDING` | Maintainer | Open |
-| Are selected CI results GitHub Check Runs or legacy commit statuses? | `PENDING` | Maintainer | Open |
-| Approved AI provider | `PENDING` | NavGurukul | Open |
-| Approved model name/version | `PENDING` | NavGurukul | Open |
-| Is sending private PR code to provider approved? | `NO — do not send until explicitly approved` | NavGurukul | Open |
+| Target/base branch | `main` | Maintainer | Confirmed |
+| Maintainer responsible for pilot | `praveen24lingam` | NavGurukul | Confirmed |
+| Selected CI check-run names (exact) | `["verify"]` | Maintainer | Confirmed |
+| Are selected CI results GitHub Check Runs or legacy commit statuses? | GitHub Check Runs | Maintainer | Confirmed |
+| Approved AI provider | `gemini` (`@google/genai`) | NavGurukul | Confirmed |
+| Approved model name/version | `gemini-2.5-flash` | NavGurukul | Confirmed |
+| Is sending private PR code to provider approved? | `YES` (for pilot repo) | NavGurukul | Confirmed |
 | AI API key available through a secure secret channel? | `PENDING` | NavGurukul | Open |
 | Always-on pilot hosting available? | `PENDING` | NavGurukul | Open |
 | Demo host | Render Free (best-effort only) | Developer | Proposed |
