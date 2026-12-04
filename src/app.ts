@@ -68,7 +68,9 @@ export function createAppRuntime(deps: AppDependencies): AppRuntime {
     deps.dashboardDataSource ?? createPrismaDashboardDataSource(getDbClient().prisma);
   const intakeStore = deps.intakeStore ?? createPrismaWebhookIntakeStore(getDbClient().prisma);
   const healthHandler = createHealthHandler(readinessProbe);
-  const dashboardHandler = createDashboardHandler(dashboardDataSource);
+  const dashboardHandler = createDashboardHandler(dashboardDataSource, {
+    ...(deps.env.DASHBOARD_TOKEN ? { token: deps.env.DASHBOARD_TOKEN } : {}),
+  });
 
   let dispatcher: JobDispatcher | undefined;
 

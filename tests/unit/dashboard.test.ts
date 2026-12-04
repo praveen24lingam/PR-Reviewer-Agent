@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   createDashboardHandler,
   renderDashboardHtml,
@@ -34,7 +34,7 @@ function createMockHtmlResponse() {
 }
 
 describe('createDashboardHandler & renderDashboardHtml', () => {
-  it('renders counts, findings, and escapes untrusted HTML/XSS strings', () => {
+  it('renders counts, heatmap, findings, escapes XSS, and ignores stale outcomes on non-completed runs', () => {
     const runs: DashboardRunSummary[] = [
       {
         id: 'run-1',
@@ -61,21 +61,77 @@ describe('createDashboardHandler & renderDashboardHtml', () => {
         startedAt: new Date('2026-12-04T14:00:00Z'),
         completedAt: new Date('2026-12-04T14:01:00Z'),
       },
+      {
+        id: 'run-2',
+        repositoryFullName: 'praveen24lingam/PR-Reviewer-Agent',
+        pullNumber: 3,
+        headSha: 'aa38b9f12345',
+        baseRef: 'main',
+        status: 'queued',
+        attempt: 2,
+        coverageComplete: true,
+        // Stale outcome from previous attempt before manual rerun
+        result: {
+          outcome: 'pass',
+          reasons: ['Old pass'],
+        },
+        startedAt: new Date('2026-12-04T14:05:00Z'),
+        completedAt: null,
+      },
     ];
 
-    const html = renderDashboardHtml(runs);
+    const html = renderDashboardHtml(runs, new Date('2026-12-04T15:00:00Z'));
     expect(html).toContain('NavGurukul PR Reviewer');
     expect(html).toContain('Needs human review');
+    expect(html).toContain('30-Day Review Activity');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(html).not.toContain('<script>alert(1)</script>');
+    // Stale Pass on queued rerun must not appear as Pass badge
+    expect(html).toContain('>queued<');
+    expect(html).not.toContain('badge-pass">Pass<');
   });
 
-  it('serves 200 HTML for GET /dashboard and 503 safely on DB error', async () => {
+  it('enforces DASHBOARD_TOKEN auth before querying DB when configured', async () => {
+    const listRecentRuns = vi.fn().mockResolvedValue([]);
+    const handler = createDashboardHandler({ listRecentRuns }, { token: 'secret-dash-token' });
+
+    const unauth = createMockHtmlResponse();
+    expect(await handler({ method: 'GET', url: '/dashboard', headers: {} }, unauth.res)).toBe(true);
+    expect(unauth.getStatus()).toBe(401);
+    expect(listRecentRuns).not.toHaveBeenCalled();
+
+    const bearer = createMockHtmlResponse();
+    expect(
+      await handler(
+        {
+          method: 'GET',
+          url: '/dashboard',
+          headers: { authorization: 'Bearer secret-dash-token' },
+        },
+        bearer.res,
+      ),
+    ).toBe(true);
+    expect(bearer.getStatus()).toBe(200);
+    expect(listRecentRuns).toHaveBeenCalledTimes(1);
+
+    const queryToken = createMockHtmlResponse();
+    expect(
+      await handler(
+        { method: 'GET', url: '/dashboard?token=secret-dash-token', headers: {} },
+        queryToken.res,
+      ),
+    ).toBe(true);
+    expect(queryToken.getStatus()).toBe(200);
+  });
+
+  it('serves 200 HTML without token when DASHBOARD_TOKEN is unset and 503 safely on DB error', async () => {
     const okHandler = createDashboardHandler({
       listRecentRuns: () => Promise.resolve([]),
     });
     const okRes = createMockHtmlResponse();
-    expect(await okHandler({ method: 'GET', url: '/dashboard' }, okRes.res)).toBe(true);
+    expect(await okHandler({ method: 'GET', url: '/dashboard', headers: {} }, okRes.res)).toBe(
+      true,
+    );
     expect(okRes.getStatus()).toBe(200);
     expect(okRes.getHeaders()['content-type']).toContain('text/html');
 
@@ -83,10 +139,12 @@ describe('createDashboardHandler & renderDashboardHtml', () => {
       listRecentRuns: () => Promise.reject(new Error('postgresql://secret@host/db')),
     });
     const failRes = createMockHtmlResponse();
-    expect(await failHandler({ method: 'GET', url: '/dashboard' }, failRes.res)).toBe(true);
+    expect(await failHandler({ method: 'GET', url: '/dashboard', headers: {} }, failRes.res)).toBe(
+      true,
+    );
     expect(failRes.getStatus()).toBe(503);
     expect(failRes.getBody()).not.toContain('secret');
 
-    expect(await okHandler({ method: 'GET', url: '/healthz' }, okRes.res)).toBe(false);
+    expect(await okHandler({ method: 'GET', url: '/healthz', headers: {} }, okRes.res)).toBe(false);
   });
 });
