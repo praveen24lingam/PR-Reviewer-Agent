@@ -40,6 +40,7 @@ export function registerWebhookHandlers(app: Probot, deps: WebhookDependencies):
         baseRef: payload.pull_request.base.ref,
         headSha: payload.pull_request.head.sha,
         isDraft: payload.pull_request.draft ?? false,
+        prAuthor: payload.pull_request.user?.login ?? null,
         installationId: payload.installation?.id ?? null,
       },
       {

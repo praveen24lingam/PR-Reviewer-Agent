@@ -24,6 +24,7 @@ export interface DashboardRunSummary {
   pullNumber: number;
   headSha: string;
   baseRef: string;
+  prAuthor?: string | null;
   status: string;
   attempt: number;
   coverageComplete: boolean | null;
@@ -102,6 +103,7 @@ export function createPrismaDashboardDataSource(prisma: PrismaClient): Dashboard
           pullNumber: true,
           headSha: true,
           baseRef: true,
+          prAuthor: true,
           status: true,
           attempt: true,
           coverageComplete: true,
@@ -117,6 +119,7 @@ export function createPrismaDashboardDataSource(prisma: PrismaClient): Dashboard
         pullNumber: row.pullNumber,
         headSha: row.headSha,
         baseRef: row.baseRef,
+        prAuthor: row.prAuthor,
         status: row.status,
         attempt: row.attempt,
         coverageComplete: row.coverageComplete,
@@ -161,6 +164,64 @@ function buildHeatmapCells(runs: DashboardRunSummary[], now: Date): string {
   return cells.join('');
 }
 
+export interface ContributorStats {
+  author: string;
+  reviewed: number;
+  passes: number;
+  humanReviews: number;
+  ciFailures: number;
+  totalFindings: number;
+  cleanRatePct: number;
+}
+
+export function computeContributorStats(runs: DashboardRunSummary[]): ContributorStats[] {
+  const byAuthor = new Map<
+    string,
+    {
+      reviewed: number;
+      passes: number;
+      humanReviews: number;
+      ciFailures: number;
+      totalFindings: number;
+    }
+  >();
+
+  for (const run of runs) {
+    if (run.status !== 'completed') continue;
+    const author = run.prAuthor?.trim() || 'unknown';
+    const entry = byAuthor.get(author) ?? {
+      reviewed: 0,
+      passes: 0,
+      humanReviews: 0,
+      ciFailures: 0,
+      totalFindings: 0,
+    };
+
+    entry.reviewed += 1;
+    const outcome = run.result?.outcome;
+    if (outcome === 'pass') entry.passes += 1;
+    else if (outcome === 'needs_human_review') entry.humanReviews += 1;
+    else if (outcome === 'needs_fixes') entry.ciFailures += 1;
+    entry.totalFindings += run.result?.findings?.length ?? 0;
+
+    byAuthor.set(author, entry);
+  }
+
+  return Array.from(byAuthor.entries())
+    .map(([author, stats]) => ({
+      author,
+      ...stats,
+      cleanRatePct: stats.reviewed > 0 ? Math.round((stats.passes / stats.reviewed) * 100) : 0,
+    }))
+    .sort(
+      (a, b) =>
+        b.totalFindings - a.totalFindings ||
+        b.ciFailures - a.ciFailures ||
+        a.cleanRatePct - b.cleanRatePct ||
+        b.reviewed - a.reviewed,
+    );
+}
+
 export function renderDashboardHtml(runs: DashboardRunSummary[], now: Date = new Date()): string {
   const counts = {
     total: runs.length,
@@ -174,10 +235,31 @@ export function renderDashboardHtml(runs: DashboardRunSummary[], now: Date = new
   };
 
   const heatmapHtml = buildHeatmapCells(runs, now);
+  const contributors = computeContributorStats(runs);
+
+  const contributorRowsHtml =
+    contributors.length === 0
+      ? '<tr><td colspan="6" class="empty">No completed contributor reviews yet.</td></tr>'
+      : contributors
+          .map((c) => {
+            const healthBadge =
+              c.totalFindings === 0 && c.ciFailures === 0
+                ? '<span class="badge badge-pass">Clean</span>'
+                : '<span class="badge badge-warn">Needs attention</span>';
+            return `<tr>
+              <td><strong>${escapeHtml(c.author)}</strong></td>
+              <td class="num">${String(c.reviewed)}</td>
+              <td class="num">${String(c.passes)}</td>
+              <td class="num">${String(c.totalFindings)}</td>
+              <td class="num">${String(c.ciFailures)}</td>
+              <td><span class="num">${String(c.cleanRatePct)}%</span> ${healthBadge}</td>
+            </tr>`;
+          })
+          .join('\n');
 
   const rowsHtml =
     runs.length === 0
-      ? '<tr><td colspan="6" class="empty">No pull request reviews recorded yet.</td></tr>'
+      ? '<tr><td colspan="7" class="empty">No pull request reviews recorded yet.</td></tr>'
       : runs
           .map((run) => {
             const badge = getBadgeInfo(run);
@@ -215,6 +297,7 @@ export function renderDashboardHtml(runs: DashboardRunSummary[], now: Date = new
 
             return `<tr>
               <td><a class="pr-link" href="${escapeHtml(prUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(run.repositoryFullName)}#${String(run.pullNumber)}</a></td>
+              <td>${escapeHtml(run.prAuthor ?? 'unknown')}</td>
               <td><code>${escapeHtml(run.baseRef)}</code></td>
               <td><code class="sha">${escapeHtml(run.headSha.slice(0, 7))}</code></td>
               <td><span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span></td>
@@ -314,11 +397,29 @@ export function renderDashboardHtml(runs: DashboardRunSummary[], now: Date = new
       </div>
       <div class="hm-grid">${heatmapHtml}</div>
     </section>
+    <div class="table-wrap" style="margin-bottom:20px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Contributor</th>
+            <th>Completed PRs</th>
+            <th>Clean Passes</th>
+            <th>AI Findings</th>
+            <th>CI Failures</th>
+            <th>Clean Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${contributorRowsHtml}
+        </tbody>
+      </table>
+    </div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>Pull Request</th>
+            <th>Author</th>
             <th>Target</th>
             <th>SHA</th>
             <th>Outcome</th>

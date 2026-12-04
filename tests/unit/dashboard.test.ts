@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  computeContributorStats,
   createDashboardHandler,
   renderDashboardHtml,
   type DashboardRunSummary,
@@ -42,6 +43,7 @@ describe('createDashboardHandler & renderDashboardHtml', () => {
         pullNumber: 2,
         headSha: 'bcc7faa62886',
         baseRef: 'main',
+        prAuthor: 'alice',
         status: 'completed',
         attempt: 1,
         coverageComplete: true,
@@ -89,6 +91,22 @@ describe('createDashboardHandler & renderDashboardHtml', () => {
     // Stale Pass on queued rerun must not appear as Pass badge
     expect(html).toContain('>queued<');
     expect(html).not.toContain('badge-pass">Pass<');
+    // Contributor leaderboard rendered
+    expect(html).toContain('alice');
+    expect(html).toContain('Needs attention');
+
+    const stats = computeContributorStats(runs);
+    expect(stats).toEqual([
+      {
+        author: 'alice',
+        reviewed: 1,
+        passes: 0,
+        humanReviews: 1,
+        ciFailures: 0,
+        totalFindings: 1,
+        cleanRatePct: 0,
+      },
+    ]);
   });
 
   it('enforces DASHBOARD_TOKEN auth before querying DB when configured', async () => {

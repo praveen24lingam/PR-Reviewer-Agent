@@ -23,6 +23,7 @@ export interface EnqueuePullRequestInput {
   pullNumber: number;
   headSha: string;
   baseRef: string;
+  prAuthor?: string | null;
   /** GitHub App installation that delivered the event; the background worker uses it. */
   installationId: bigint | null;
   now?: Date;
@@ -226,6 +227,7 @@ export function createPrismaWebhookIntakeStore(prisma: PrismaClient): WebhookInt
                   ciDeadlineAt,
                   startedAt: now,
                   completedAt: null,
+                  ...(input.prAuthor !== undefined ? { prAuthor: input.prAuthor } : {}),
                   ...(input.installationId !== null
                     ? { installationId: input.installationId }
                     : {}),
@@ -239,6 +241,7 @@ export function createPrismaWebhookIntakeStore(prisma: PrismaClient): WebhookInt
                   pullNumber: input.pullNumber,
                   headSha: input.headSha,
                   baseRef: input.baseRef,
+                  prAuthor: input.prAuthor ?? null,
                   installationId: input.installationId,
                   status: 'queued',
                   ciDeadlineAt,

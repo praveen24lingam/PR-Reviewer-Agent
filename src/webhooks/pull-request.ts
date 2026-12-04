@@ -12,6 +12,7 @@ export interface PullRequestWebhookEvent {
   baseRef: string;
   headSha: string;
   isDraft: boolean;
+  prAuthor?: string | null;
   installationId: number | null;
 }
 
@@ -75,6 +76,7 @@ export async function processPullRequestWebhook(
     pullNumber: event.pullNumber,
     headSha: event.headSha,
     baseRef: event.baseRef,
+    ...(event.prAuthor !== undefined ? { prAuthor: event.prAuthor } : {}),
     installationId: event.installationId !== null ? BigInt(event.installationId) : null,
   });
 
