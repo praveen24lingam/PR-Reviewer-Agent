@@ -1,0 +1,46 @@
+# Render Blueprint for NavGurukul PR Reviewer (Demo / Best-Effort Only)
+# IMPORTANT: Render Free spins down after 15 minutes of inactivity.
+# In-process timers (15-minute CI deadline) will NOT fire while sleeping.
+# Use an always-on NavGurukul host (or approved paid plan) for the 1-week pilot.
+
+services:
+  - type: web
+    name: navgurukul-pr-reviewer
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    preDeployCommand: npx prisma migrate deploy
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      # REVIEWER_MODE=fake is rejected in production (it would publish Pass without any AI
+      # review). Until an approved LLM transport is implemented, llm mode reports every review
+      # as "Needs human review (AI unavailable)" — never a false Pass.
+      - key: REVIEWER_MODE
+        value: llm
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ID
+        sync: false
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: PRIVATE_KEY
+        sync: false
+      - key: PILOT_REPOSITORY
+        sync: false
+      - key: PILOT_TARGET_BRANCH
+        sync: false
+      - key: SELECTED_CI_CHECKS_JSON
+        sync: false
+      - key: LLM_PROVIDER
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: JOB_LEASE_SECONDS
+        value: '300'
+      - key: MAX_JOB_ATTEMPTS
+        value: '4'

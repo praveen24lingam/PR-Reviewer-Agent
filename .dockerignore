@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.git/
+.github/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.log
+tests/
+docs/
+*.md
+!README.md

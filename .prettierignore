@@ -1,0 +1,8 @@
+dist/
+coverage/
+node_modules/
+package-lock.json
+docs/
+IMPLEMENTATION_REVIEW.md
+AGENTS.md
+README.md

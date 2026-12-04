@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model WebhookDelivery {
+  id           String     @id @default(uuid()) @db.Uuid
+  deliveryId   String     @unique @map("delivery_id")
+  eventName    String     @map("event_name")
+  action       String?
+  repositoryId BigInt?    @map("repository_id")
+  pullNumber   Int?       @map("pull_number")
+  headSha      String?    @map("head_sha")
+  receivedAt   DateTime   @default(now()) @map("received_at") @db.Timestamptz
+  outcome      String
+  jobs         ReviewJob[]
+
+  @@map("webhook_deliveries")
+}
+
+model ReviewRun {
+  id                 String      @id @default(uuid()) @db.Uuid
+  repositoryId       BigInt      @map("repository_id")
+  repositoryFullName String      @map("repository_full_name")
+  pullNumber         Int         @map("pull_number")
+  headSha            String      @map("head_sha")
+  baseRef            String      @map("base_ref")
+  installationId     BigInt?     @map("installation_id")
+  status             String
+  githubCheckRunId   BigInt?     @map("github_check_run_id")
+  attempt            Int         @default(1)
+  ciDeadlineAt       DateTime    @map("ci_deadline_at") @db.Timestamptz
+  resultJson         Json?       @map("result_json")
+  coverageComplete   Boolean?    @map("coverage_complete")
+  startedAt          DateTime    @default(now()) @map("started_at") @db.Timestamptz
+  completedAt        DateTime?   @map("completed_at") @db.Timestamptz
+  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+  jobs               ReviewJob[]
+
+  @@unique([repositoryId, pullNumber, headSha])
+  @@map("review_runs")
+}
+
+model ReviewJob {
+  id            String           @id @default(uuid()) @db.Uuid
+  reviewRunId   String           @map("review_run_id") @db.Uuid
+  reviewRun     ReviewRun        @relation(fields: [reviewRunId], references: [id], onDelete: Cascade)
+  deliveryId    String?          @unique @map("delivery_id")
+  delivery      WebhookDelivery? @relation(fields: [deliveryId], references: [deliveryId], onDelete: SetNull)
+  kind          String
+  status        String
+  runAt         DateTime         @default(now()) @map("run_at") @db.Timestamptz
+  attempt       Int              @default(0)
+  lockedBy      String?          @map("locked_by")
+  leaseUntil    DateTime?        @map("lease_until") @db.Timestamptz
+  lastErrorCode String?          @map("last_error_code")
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([status, runAt])
+  @@index([reviewRunId])
+  @@index([leaseUntil])
+  // Migration 0002 also adds a partial unique index "review_jobs_one_running_per_run"
+  // on (review_run_id) WHERE status = 'running'. Prisma cannot model it; keep it.
+  @@map("review_jobs")
+}
