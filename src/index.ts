@@ -14,7 +14,13 @@ async function main(): Promise<void> {
     port: env.PORT,
     reviewerMode: env.REVIEWER_MODE,
   });
-  if (env.REVIEWER_MODE === 'llm') {
+  const hasGemini =
+    env.LLM_PROVIDER?.trim().toLowerCase() === 'gemini' &&
+    Boolean(env.LLM_MODEL?.trim()) &&
+    env.LLM_MODEL?.trim().toUpperCase() !== 'PENDING_APPROVAL' &&
+    Boolean(env.LLM_API_KEY?.trim());
+
+  if (env.REVIEWER_MODE === 'llm' && !hasGemini) {
     logger.warn(
       'No approved LLM transport is configured; every review will conclude Needs human review (AI unavailable).',
     );
