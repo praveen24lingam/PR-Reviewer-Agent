@@ -1,11 +1,17 @@
 import type { AppEnv } from '../config/env.js';
-import type { SafeLogger } from '../observability/logger.js';
+import { createLogger, type SafeLogger } from '../observability/logger.js';
 import { FakeReviewer } from './fake-reviewer.js';
+import { createGeminiTransport } from './gemini-transport.js';
 import { LlmReviewer, type LlmTransport } from './llm-reviewer.js';
 import type { Reviewer } from './reviewer.interface.js';
 import { UnavailableReviewer } from './unavailable-reviewer.js';
 
 export { FakeReviewer, type FakeReviewerScenario } from './fake-reviewer.js';
+export {
+  createGeminiTransport,
+  type GeminiClientLike,
+  type GeminiTransportOptions,
+} from './gemini-transport.js';
 export {
   LlmReviewer,
   type LlmCompletionRequest,
@@ -26,25 +32,47 @@ export {
 export { UnavailableReviewer } from './unavailable-reviewer.js';
 export { validateReviewerPayload } from './validate-findings.js';
 
+function isConfiguredValue(value: string | undefined): value is string {
+  return (
+    typeof value === 'string' &&
+    value.trim().length > 0 &&
+    value.trim().toUpperCase() !== 'PENDING_APPROVAL'
+  );
+}
+
 /**
  * Selects the active Reviewer implementation.
  *
- * - `fake`: deterministic FakeReviewer for tests/local development (rejected in production
- *   by env validation, because it would publish Pass without any AI review).
- * - `llm`: LlmReviewer over the approved provider's transport. No provider is approved yet
- *   (docs/DAY1_DECISIONS.md), so without a transport every review is reported unavailable
- *   and the check honestly concludes Needs human review.
+ * - `fake`: deterministic FakeReviewer for tests/local development (rejected in production).
+ * - `llm`: uses an injected transport, or Gemini (@google/genai) when LLM_PROVIDER=gemini,
+ *   LLM_MODEL, and LLM_API_KEY are configured; otherwise falls back to UnavailableReviewer
+ *   so results honestly conclude Needs human review rather than a false Pass.
  */
 export function createDefaultReviewer(
-  env: Pick<AppEnv, 'REVIEWER_MODE'>,
+  env: Pick<AppEnv, 'REVIEWER_MODE'> &
+    Partial<Pick<AppEnv, 'LLM_PROVIDER' | 'LLM_MODEL' | 'LLM_API_KEY'>>,
   options: { transport?: LlmTransport; logger?: SafeLogger } = {},
 ): Reviewer {
   if (env.REVIEWER_MODE === 'fake') {
     return new FakeReviewer('clean');
   }
 
-  if (options.transport && options.logger) {
-    return new LlmReviewer({ transport: options.transport, logger: options.logger });
+  const logger = options.logger ?? createLogger('reviewer');
+
+  if (options.transport) {
+    return new LlmReviewer({ transport: options.transport, logger });
+  }
+
+  if (
+    env.LLM_PROVIDER?.trim().toLowerCase() === 'gemini' &&
+    isConfiguredValue(env.LLM_MODEL) &&
+    isConfiguredValue(env.LLM_API_KEY)
+  ) {
+    const transport = createGeminiTransport({
+      apiKey: env.LLM_API_KEY.trim(),
+      model: env.LLM_MODEL.trim(),
+    });
+    return new LlmReviewer({ transport, logger });
   }
 
   return new UnavailableReviewer('llm_transport_not_configured');
