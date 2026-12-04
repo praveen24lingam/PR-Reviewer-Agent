@@ -1,4 +1,4 @@
-# Implementation Review & Architecture Plan — NavGurukul PR Reviewer
+# Implementation Review & Architecture Plan — ReviewPilot
 
 **Status:** Pre-implementation architectural review (no application code generated yet)  
 **Target Delivery:** 10 working days + 1-week pilot  

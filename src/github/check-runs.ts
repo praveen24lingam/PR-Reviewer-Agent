@@ -39,7 +39,7 @@ export function truncateForGitHub(markdown: string): string {
 }
 
 const ADVISORY_FOOTER =
-  '_Advisory only: NavGurukul PR Reviewer does not merge, approve, or request changes. Maintainers make all merge decisions._';
+  '_Advisory only: ReviewPilot does not merge, approve, or request changes. Maintainers make all merge decisions._';
 
 /**
  * Escapes Markdown special characters in untrusted PR text/paths.
