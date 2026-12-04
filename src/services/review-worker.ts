@@ -12,12 +12,13 @@ import {
   type CiInspectionResult,
 } from '../github/ci-checks.js';
 import type { OctokitClient } from '../github/client.js';
+import { upsertPrSummaryComment } from '../github/pr-comments.js';
 import { listPullRequestFiles } from '../github/pull-requests.js';
 import type { ClaimedJob, JobRepository } from '../jobs/job-repository.js';
 import type { FreshnessResult, JobProcessorDeps, PublishResult } from '../jobs/processor.js';
 import type { SafeLogger } from '../observability/logger.js';
 import type { Finding, Reviewer, ReviewResult } from '../reviewer/reviewer.interface.js';
-import { AppError } from '../utils/errors.js';
+import { AppError, describeError } from '../utils/errors.js';
 import { decideOutcome, type OutcomeDecision } from './outcome.js';
 import { checkPrFreshness, staleRunStatus, verifyPrFreshnessAndPublish } from './publish-result.js';
 import { runReviewOrchestration } from './review-orchestrator.js';
@@ -29,6 +30,7 @@ export interface ReviewWorkerDeps {
   pilotConfig: PilotConfig;
   jobRepository: JobRepository;
   appId: number;
+  postPrComment?: boolean;
   logger: SafeLogger;
   now?: () => Date;
 }
@@ -158,6 +160,34 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
       findingCount: input.findings.length,
       skippedFileCount: input.skippedFiles.length,
     });
+
+    if (deps.postPrComment) {
+      try {
+        const commentRes = await upsertPrSummaryComment(octokit, {
+          owner,
+          repo,
+          pullNumber: job.reviewRun.pullNumber,
+          headSha: job.reviewRun.headSha,
+          decision: input.decision,
+          ci: input.ci,
+          findings: input.findings,
+          skippedFiles: input.skippedFiles,
+        });
+        deps.logger.info('Upserted PR summary comment', {
+          jobId: job.id,
+          reviewRunId: job.reviewRunId,
+          pullNumber: job.reviewRun.pullNumber,
+          commentAction: commentRes.action,
+        });
+      } catch (error) {
+        deps.logger.warn('Failed to post PR summary comment (check Issues permission)', {
+          jobId: job.id,
+          reviewRunId: job.reviewRunId,
+          pullNumber: job.reviewRun.pullNumber,
+          ...describeError(error),
+        });
+      }
+    }
     return 'published';
   };
 
