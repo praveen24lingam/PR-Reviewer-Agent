@@ -1,11 +1,19 @@
 import type { BudgetedFile, SkippedFile } from '../diff/budget.js';
 
+export interface PromptLearning {
+  kind: 'human_feedback' | 'accepted_pattern' | 'rejected_pattern';
+  filePath: string;
+  title: string;
+  lesson: string;
+}
+
 export interface ReviewInput {
   repositoryFullName: string;
   pullNumber: number;
   headSha: string;
   files: BudgetedFile[];
   skippedFiles: SkippedFile[];
+  learnings?: PromptLearning[];
 }
 
 export interface Finding {

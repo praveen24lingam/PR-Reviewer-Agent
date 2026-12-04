@@ -17,6 +17,8 @@ import {
 import { createHealthHandler, type ReadinessProbe } from './observability/health.js';
 import { createLogger, type SafeLogger } from './observability/logger.js';
 import { createSlackNotifier, parseSlackUserMap } from './observability/slack.js';
+import { createGeminiEmbedder } from './rag/embeddings.js';
+import { createPrismaLearningStore, type LearningStore } from './rag/learning-store.js';
 import { createDefaultReviewer } from './reviewer/index.js';
 import type { Reviewer } from './reviewer/reviewer.interface.js';
 import { createReviewWorker } from './services/review-worker.js';
@@ -33,6 +35,7 @@ export interface AppDependencies {
   readinessProbe?: ReadinessProbe;
   dashboardDataSource?: DashboardDataSource;
   intakeStore?: WebhookIntakeStore;
+  learningStore?: LearningStore;
   onJobEnqueued?: (jobId: string) => void;
   /** Reviewer override; defaults to the implementation selected by REVIEWER_MODE. */
   reviewer?: Reviewer;
@@ -68,6 +71,21 @@ export function createAppRuntime(deps: AppDependencies): AppRuntime {
   const dashboardDataSource =
     deps.dashboardDataSource ?? createPrismaDashboardDataSource(getDbClient().prisma);
   const intakeStore = deps.intakeStore ?? createPrismaWebhookIntakeStore(getDbClient().prisma);
+  const embedder =
+    deps.env.RAG_ENABLED && deps.env.LLM_API_KEY?.trim()
+      ? createGeminiEmbedder({
+          apiKey: deps.env.LLM_API_KEY.trim(),
+          model: deps.env.EMBEDDING_MODEL,
+        })
+      : undefined;
+  const learningStore =
+    deps.learningStore ??
+    (deps.env.RAG_ENABLED && !deps.intakeStore
+      ? createPrismaLearningStore(getDbClient().prisma, {
+          ...(embedder ? { embedder } : {}),
+          logger,
+        })
+      : undefined);
   const healthHandler = createHealthHandler(readinessProbe);
   const dashboardHandler = createDashboardHandler(dashboardDataSource, {
     ...(deps.env.DASHBOARD_TOKEN ? { token: deps.env.DASHBOARD_TOKEN } : {}),
@@ -111,6 +129,7 @@ export function createAppRuntime(deps: AppDependencies): AppRuntime {
       appId,
       postPrComment: deps.env.POST_PR_COMMENT,
       ...(slackNotifier ? { slackNotifier } : {}),
+      ...(learningStore ? { learningStore } : {}),
       logger,
     });
 
@@ -160,6 +179,7 @@ export function createAppRuntime(deps: AppDependencies): AppRuntime {
       pilotConfig,
       appId,
       intakeStore,
+      ...(learningStore ? { learningStore } : {}),
       logger,
       onJobEnqueued,
     });

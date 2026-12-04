@@ -1,6 +1,11 @@
 import { applyDiffBudget, type DiffBudgetResult } from '../diff/budget.js';
 import type { PullRequestFile } from '../github/pull-requests.js';
-import type { Reviewer, ReviewInput, ReviewResult } from '../reviewer/reviewer.interface.js';
+import type {
+  PromptLearning,
+  Reviewer,
+  ReviewInput,
+  ReviewResult,
+} from '../reviewer/reviewer.interface.js';
 
 export interface ReviewOrchestrationInput {
   repositoryFullName: string;
@@ -8,6 +13,7 @@ export interface ReviewOrchestrationInput {
   headSha: string;
   files: PullRequestFile[];
   truncatedByApiCap?: boolean;
+  learnings?: PromptLearning[];
 }
 
 export interface ReviewOrchestrationOutput {
@@ -48,6 +54,7 @@ export async function runReviewOrchestration(
     headSha: input.headSha,
     files: diffBudget.includedFiles,
     skippedFiles: diffBudget.skippedFiles,
+    ...(input.learnings && input.learnings.length > 0 ? { learnings: input.learnings } : {}),
   };
 
   const reviewResult = await reviewer.review(reviewInput);
