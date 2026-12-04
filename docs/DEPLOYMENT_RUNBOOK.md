@@ -132,7 +132,7 @@ The maintainer does not need a developer to disable the pilot:
 
 1. Open the pilot repository's Settings.
 2. Open Applications / GitHub Apps (the exact menu label may vary).
-3. Find the installed NavGurukul PR Reviewer app.
+3. Find the installed ReviewPilot app.
 4. Uninstall it from the pilot repository.
 5. Confirm new PR events no longer trigger the app.
 

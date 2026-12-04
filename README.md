@@ -1,6 +1,6 @@
-# NavGurukul PR Reviewer — Antigravity Build Pack
+# ReviewPilot — Antigravity Build Pack
 
-This repository pack is the implementation handoff for the 10-working-day MVP described in the NavGurukul PR Reviewer problem statement.
+This repository pack is the implementation handoff for the 10-working-day MVP described in the ReviewPilot problem statement.
 
 ## Start here
 

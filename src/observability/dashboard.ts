@@ -312,7 +312,7 @@ export function renderDashboardHtml(runs: DashboardRunSummary[], now: Date = new
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NavGurukul PR Reviewer — Dashboard</title>
+  <title>ReviewPilot — Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -374,7 +374,7 @@ export function renderDashboardHtml(runs: DashboardRunSummary[], now: Date = new
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
         </div>
         <div>
-          <h1>NavGurukul PR Reviewer</h1>
+          <h1>ReviewPilot</h1>
           <div class="sub">Advisory PR Check &amp; AI Findings Dashboard (latest 50 runs)</div>
         </div>
       </div>

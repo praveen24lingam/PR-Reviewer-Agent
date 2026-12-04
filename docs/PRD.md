@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD)
 
-**Product:** NavGurukul PR Reviewer  
+**Product:** ReviewPilot  
 **Document status:** MVP baseline  
 **Target delivery:** 10 working days, followed by a one-week pilot  
 **Product type:** Standalone GitHub App; no user-facing web dashboard in the MVP
