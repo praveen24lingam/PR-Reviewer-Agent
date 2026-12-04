@@ -9,6 +9,11 @@ import { createJobDispatcher, type JobDispatcher } from './jobs/dispatcher.js';
 import { createPrismaJobRepository, type ClaimedJob } from './jobs/job-repository.js';
 import { processClaimedJob } from './jobs/processor.js';
 import { recoverAndScheduleJobs } from './jobs/recovery.js';
+import {
+  createDashboardHandler,
+  createPrismaDashboardDataSource,
+  type DashboardDataSource,
+} from './observability/dashboard.js';
 import { createHealthHandler, type ReadinessProbe } from './observability/health.js';
 import { createLogger, type SafeLogger } from './observability/logger.js';
 import { createDefaultReviewer } from './reviewer/index.js';
@@ -25,6 +30,7 @@ export interface AppDependencies {
   env: AppEnv;
   logger?: SafeLogger;
   readinessProbe?: ReadinessProbe;
+  dashboardDataSource?: DashboardDataSource;
   intakeStore?: WebhookIntakeStore;
   onJobEnqueued?: (jobId: string) => void;
   /** Reviewer override; defaults to the implementation selected by REVIEWER_MODE. */
@@ -58,8 +64,11 @@ export function createAppRuntime(deps: AppDependencies): AppRuntime {
   };
 
   const readinessProbe = deps.readinessProbe ?? getDbClient();
+  const dashboardDataSource =
+    deps.dashboardDataSource ?? createPrismaDashboardDataSource(getDbClient().prisma);
   const intakeStore = deps.intakeStore ?? createPrismaWebhookIntakeStore(getDbClient().prisma);
   const healthHandler = createHealthHandler(readinessProbe);
+  const dashboardHandler = createDashboardHandler(dashboardDataSource);
 
   let dispatcher: JobDispatcher | undefined;
 
@@ -112,6 +121,7 @@ export function createAppRuntime(deps: AppDependencies): AppRuntime {
   const appFn: ApplicationFunction = (app: Probot, options: ApplicationFunctionOptions): void => {
     try {
       options.addHandler(healthHandler);
+      options.addHandler(dashboardHandler);
     } catch (error) {
       // Probot throws "No server instance" when loaded headlessly (e.g., createProbot in tests).
       if (!(error instanceof Error) || !error.message.includes('No server instance')) {
