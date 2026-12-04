@@ -28,6 +28,7 @@ model ReviewRun {
   pullNumber         Int         @map("pull_number")
   headSha            String      @map("head_sha")
   baseRef            String      @map("base_ref")
+  prAuthor           String?     @map("pr_author")
   installationId     BigInt?     @map("installation_id")
   status             String
   githubCheckRunId   BigInt?     @map("github_check_run_id")
