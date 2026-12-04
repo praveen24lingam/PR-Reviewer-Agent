@@ -17,6 +17,7 @@ import { listPullRequestFiles } from '../github/pull-requests.js';
 import type { ClaimedJob, JobRepository } from '../jobs/job-repository.js';
 import type { FreshnessResult, JobProcessorDeps, PublishResult } from '../jobs/processor.js';
 import type { SafeLogger } from '../observability/logger.js';
+import type { SlackNotifier } from '../observability/slack.js';
 import type { Finding, Reviewer, ReviewResult } from '../reviewer/reviewer.interface.js';
 import { AppError, describeError } from '../utils/errors.js';
 import { decideOutcome, type OutcomeDecision } from './outcome.js';
@@ -31,6 +32,7 @@ export interface ReviewWorkerDeps {
   jobRepository: JobRepository;
   appId: number;
   postPrComment?: boolean;
+  slackNotifier?: SlackNotifier;
   logger: SafeLogger;
   now?: () => Date;
 }
@@ -181,6 +183,33 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
         });
       } catch (error) {
         deps.logger.warn('Failed to post PR summary comment (check Issues permission)', {
+          jobId: job.id,
+          reviewRunId: job.reviewRunId,
+          pullNumber: job.reviewRun.pullNumber,
+          ...describeError(error),
+        });
+      }
+    }
+
+    if (deps.slackNotifier && input.decision.outcome !== 'in_progress') {
+      try {
+        const slackRes = await deps.slackNotifier.notifyReviewCompleted({
+          repositoryFullName: job.reviewRun.repositoryFullName,
+          pullNumber: job.reviewRun.pullNumber,
+          headSha: job.reviewRun.headSha,
+          ...(job.reviewRun.prAuthor !== undefined ? { prAuthor: job.reviewRun.prAuthor } : {}),
+          outcome: input.decision.outcome,
+          reasons: input.decision.reasons,
+          findings: input.findings,
+        });
+        deps.logger.info('Sent Slack review notification', {
+          jobId: job.id,
+          reviewRunId: job.reviewRunId,
+          pullNumber: job.reviewRun.pullNumber,
+          targetCount: slackRes.sentChannels.length,
+        });
+      } catch (error) {
+        deps.logger.warn('Failed to send Slack review notification', {
           jobId: job.id,
           reviewRunId: job.reviewRunId,
           pullNumber: job.reviewRun.pullNumber,

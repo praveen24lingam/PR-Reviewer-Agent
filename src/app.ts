@@ -16,6 +16,7 @@ import {
 } from './observability/dashboard.js';
 import { createHealthHandler, type ReadinessProbe } from './observability/health.js';
 import { createLogger, type SafeLogger } from './observability/logger.js';
+import { createSlackNotifier, parseSlackUserMap } from './observability/slack.js';
 import { createDefaultReviewer } from './reviewer/index.js';
 import type { Reviewer } from './reviewer/reviewer.interface.js';
 import { createReviewWorker } from './services/review-worker.js';
@@ -90,6 +91,18 @@ export function createAppRuntime(deps: AppDependencies): AppRuntime {
       return app.auth(data.id);
     };
 
+    const slackToken = deps.env.SLACK_BOT_TOKEN?.trim();
+    const slackNotifier = slackToken
+      ? createSlackNotifier({
+          botToken: slackToken,
+          userMap: parseSlackUserMap(deps.env.SLACK_USER_MAP_JSON),
+          ...(deps.env.SLACK_DEFAULT_CHANNEL
+            ? { defaultChannel: deps.env.SLACK_DEFAULT_CHANNEL }
+            : {}),
+          ...(deps.env.SLACK_MAINTAINER_ID ? { maintainerId: deps.env.SLACK_MAINTAINER_ID } : {}),
+        })
+      : undefined;
+
     const worker = createReviewWorker({
       getOctokit,
       reviewer,
@@ -97,6 +110,7 @@ export function createAppRuntime(deps: AppDependencies): AppRuntime {
       jobRepository,
       appId,
       postPrComment: deps.env.POST_PR_COMMENT,
+      ...(slackNotifier ? { slackNotifier } : {}),
       logger,
     });
 
