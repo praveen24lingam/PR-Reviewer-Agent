@@ -25,6 +25,7 @@ const testEnv: AppEnv = {
   REVIEWER_MODE: 'fake',
   JOB_LEASE_SECONDS: 300,
   MAX_JOB_ATTEMPTS: 4,
+  POST_PR_COMMENT: false,
 };
 
 const rawPayload = JSON.stringify({

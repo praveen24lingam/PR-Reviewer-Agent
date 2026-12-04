@@ -33,6 +33,10 @@ const envSchema = z
     JOB_LEASE_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
     MAX_JOB_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(4),
     DASHBOARD_TOKEN: z.string().optional(),
+    POST_PR_COMMENT: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
   })
   .superRefine((data, ctx) => {
     if (!data.PRIVATE_KEY && !data.PRIVATE_KEY_PATH) {

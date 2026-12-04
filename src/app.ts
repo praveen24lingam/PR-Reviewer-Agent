@@ -96,6 +96,7 @@ export function createAppRuntime(deps: AppDependencies): AppRuntime {
       pilotConfig,
       jobRepository,
       appId,
+      postPrComment: deps.env.POST_PR_COMMENT,
       logger,
     });
 
