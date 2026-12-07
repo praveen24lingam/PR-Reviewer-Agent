@@ -43,22 +43,24 @@
 
 ## Navigation
 
+![Section](https://img.shields.io/badge/01_•_NAVIGATION-1E293B?style=for-the-badge&logo=compass&logoColor=38BDF8)
+
 <table>
 <tr>
 <td width="50%">
 
-- [**Live Review Terminal**](#-live-review-terminal)
-- [**Architecture & Sequence**](#-architecture--sequence)
-- [**Core Capabilities**](#-core-capabilities)
-- [**Deterministic Outcomes**](#-deterministic-outcomes)
+- [**Live Review Terminal**](#live-review-terminal)
+- [**Architecture & Sequence**](#architecture--sequence)
+- [**Core Capabilities**](#core-capabilities)
+- [**Deterministic Outcomes**](#deterministic-outcomes)
 
 </td>
 <td width="50%">
 
-- [**Slack Alerts & RAG Memory**](#-slack-alerts--rag-memory)
-- [**Tech Stack**](#-tech-stack)
-- [**Quick Start**](#-quick-start)
-- [**Reference & Docs**](#-reference--docs)
+- [**Slack Alerts & RAG Memory**](#slack-alerts--rag-memory)
+- [**Tech Stack**](#tech-stack)
+- [**Quick Start**](#quick-start)
+- [**Reference & Docs**](#reference--docs)
 
 </td>
 </tr>
@@ -78,7 +80,10 @@
 
 ## Live Review Terminal
 
-> End-to-end execution trace from **GitHub webhook** → **CI Gate** → **Gemini + RAG** → **Slack DM**:
+![Section](https://img.shields.io/badge/02_•_LIVE_REVIEW_TERMINAL-0284C7?style=for-the-badge&logo=gnubash&logoColor=white)
+
+> [!NOTE]
+> **End-to-End Trace:** From **GitHub Webhook** → **CI Gate** → **Gemini + RAG** → **Slack DM** in seconds.
 
 <div align="center">
   <img src="docs/assets/review-terminal.svg" alt="Animated terminal showing a ReviewPilot review run from webhook to Slack DM" />
@@ -87,6 +92,8 @@
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
 ## Architecture & Sequence
+
+![Section](https://img.shields.io/badge/03_•_ARCHITECTURE_%26_SEQUENCE-4F46E5?style=for-the-badge&logo=diagramsdotnet&logoColor=white)
 
 <div align="center">
   <img src="docs/assets/pipeline-flow.svg" alt="ReviewPilot Animated Pipeline Flow" />
@@ -136,6 +143,8 @@ sequenceDiagram
 
 ## Core Capabilities
 
+![Section](https://img.shields.io/badge/04_•_CORE_CAPABILITIES-059669?style=for-the-badge&logo=sparkles&logoColor=white)
+
 <div align="center">
   <img src="docs/assets/feature-cards.svg" alt="ReviewPilot Animated Feature Cards" />
   <br /><br />
@@ -145,6 +154,8 @@ sequenceDiagram
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
 ## Deterministic Outcomes
+
+![Section](https://img.shields.io/badge/05_•_DETERMINISTIC_OUTCOMES-D97706?style=for-the-badge&logo=git&logoColor=white)
 
 <div align="center">
   <img src="docs/assets/outcome-engine.svg" alt="Animated outcome engine routing to pass, needs_fixes, or needs_human_review" />
@@ -163,6 +174,8 @@ sequenceDiagram
 
 ## Slack Alerts & RAG Memory
 
+![Section](https://img.shields.io/badge/06_•_SLACK_%26_RAG_MEMORY-DB2777?style=for-the-badge&logo=slack&logoColor=white)
+
 <div align="center">
   <img src="docs/assets/rag-and-slack.svg" alt="ReviewPilot Slack DMs and Self-Learning RAG" />
 </div>
@@ -173,6 +186,8 @@ sequenceDiagram
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
 ## Tech Stack
+
+![Section](https://img.shields.io/badge/07_•_TECH_STACK-7C3AED?style=for-the-badge&logo=stackblitz&logoColor=white)
 
 <div align="center">
   <img src="https://skillicons.dev/icons?i=ts,nodejs,postgres,prisma,docker,githubactions,vitest&perline=7" alt="Tech stack icons" />
@@ -194,6 +209,11 @@ sequenceDiagram
 
 ## Quick Start
 
+![Section](https://img.shields.io/badge/08_•_QUICK_START-0891B2?style=for-the-badge&logo=rocket&logoColor=white)
+
+> [!TIP]
+> **Local Dev Mode:** Keep `REVIEWER_MODE=fake` locally to test webhooks, job queues, and dashboard without spending Gemini quota.
+
 ```bash
 nvm use                    # Node 26 LTS (.nvmrc)
 npm ci                     # Install dependencies
@@ -204,6 +224,8 @@ npm run dev                # Start ReviewPilot
 ```
 
 ## Reference & Docs
+
+![Section](https://img.shields.io/badge/09_•_REFERENCE_%26_DOCS-334155?style=for-the-badge&logo=readthedocs&logoColor=white)
 
 <details>
 <summary><b>🧪 Testing & Verification Commands</b></summary>
@@ -292,6 +314,8 @@ TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:55432/ngpr_test npm t
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
 ## Star History
+
+![Section](https://img.shields.io/badge/10_•_STAR_HISTORY-F59E0B?style=for-the-badge&logo=github&logoColor=white)
 
 <div align="center">
   <a href="https://star-history.com/#praveen24lingam/PR-Reviewer-Agent&Date">
