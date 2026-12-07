@@ -1,149 +1,142 @@
 <div align="center">
 
-# ReviewPilot
+<a href="https://github.com/praveen24lingam/PR-Reviewer-Agent">
+  <img src="https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=700&size=34&duration=3200&pause=1000&color=38BDF8&center=true&vCenter=true&width=720&height=70&lines=ReviewPilot+%E2%80%94+AI+PR+Reviewer;CI-Gated.+Diff-Grounded.+Self-Learning.;Built+with+Gemini+%2B+Probot+%2B+RAG+%2B+Slack" alt="ReviewPilot Typing Banner" />
+</a>
 
-**AI-Powered, CI-Gated & Self-Learning GitHub PR Reviewer**
+**An autonomous, CI-gated GitHub App that reviews PRs with Google Gemini, learns from human feedback via RAG, and alerts your team on Slack.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/praveen24lingam/PR-Reviewer-Agent/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/praveen24lingam/PR-Reviewer-Agent/actions)
-[![Last Commit](https://img.shields.io/github/last-commit/praveen24lingam/PR-Reviewer-Agent?style=for-the-badge&logo=git&logoColor=white)](https://github.com/praveen24lingam/PR-Reviewer-Agent/commits/main)
-[![Node.js](https://img.shields.io/badge/Node.js-26_LTS-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](.nvmrc)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](tsconfig.json)
-[![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](prisma/schema.prisma)
-[![Gemini](https://img.shields.io/badge/Google_Gemini-AI_%2B_Embeddings-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)](src/reviewer/gemini-transport.ts)
+[![CI](https://img.shields.io/github/actions/workflow/status/praveen24lingam/PR-Reviewer-Agent/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI%20Build)](https://github.com/praveen24lingam/PR-Reviewer-Agent/actions)
+[![Last Commit](https://img.shields.io/github/last-commit/praveen24lingam/PR-Reviewer-Agent?style=flat-square&logo=git&logoColor=white&color=8B5CF6)](https://github.com/praveen24lingam/PR-Reviewer-Agent/commits/main)
+[![GitHub Stars](https://img.shields.io/github/stars/praveen24lingam/PR-Reviewer-Agent?style=flat-square&logo=github&color=F59E0B)](https://github.com/praveen24lingam/PR-Reviewer-Agent/stargazers)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-10B981?style=flat-square)](https://github.com/praveen24lingam/PR-Reviewer-Agent/pulls)
+[![Node 26](https://img.shields.io/badge/Node.js-26_LTS-339933?style=flat-square&logo=nodedotjs&logoColor=white)](.nvmrc)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](tsconfig.json)
 
-*Built with Probot, PostgreSQL, Google Gemini, Slack Web API, and a self-learning RAG feedback loop.*
+<br />
 
-[Live Dashboard](https://pr-reviewer-agent-i3su.onrender.com/dashboard) · [Health Check](https://pr-reviewer-agent-i3su.onrender.com/healthz) · [Report Bug](https://github.com/praveen24lingam/PR-Reviewer-Agent/issues) · [Handoff Docs](HANDOFF.md)
+**[Live Dashboard](https://pr-reviewer-agent-i3su.onrender.com/dashboard)** · **[Health Probe](https://pr-reviewer-agent-i3su.onrender.com/healthz)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Report Issue](https://github.com/praveen24lingam/PR-Reviewer-Agent/issues)**
 
 </div>
 
 ---
 
-## Why ReviewPilot?
+## What Makes ReviewPilot Different?
 
-Generic AI reviewers spam style nitpicks, ignore whether CI is even green, and repeat the same false positives forever. **ReviewPilot** is a standalone GitHub App designed to act like a disciplined senior engineer:
+<table>
+<tr>
+<td width="50%" valign="top">
 
-- **CI-Gated Reviews:** Waits for your configured CI checks before spending LLM tokens. If CI fails, it short-circuits immediately; if CI passes, it runs AI review.
-- **Zero Noise, Diff-Grounded:** Reviews only bounded changed lines (`<= 25` files, `<= 750` lines) and validates every finding with Zod + line-number grounding so the AI can never hallucinate file paths or untouched lines.
-- **Self-Learning RAG Memory:** Captures human inline PR review comments (`pull_request_review_comment`), embeds them with Gemini `text-embedding-004`, stores them in PostgreSQL (`review_learnings`), and injects top-4 relevant past learnings (both missed bugs and rejected false positives) into future PR prompts.
-- **Outcome-Routed Slack Alerts:** Sends direct Slack DMs to PR authors when fixes are needed (via `SLACK_USER_MAP_JSON` — no email-matching headaches) or to maintainers on `pass` / `needs_human_review`, with automatic fallback to `SLACK_DEFAULT_CHANNEL`.
-- **Live Operations Dashboard:** Built-in read-only UI at `GET /dashboard` showing recent PR runs, conclusions, and a contributor leaderboard.
-- **Security-First:** HMAC-SHA256 webhook signature verification, `<UNTRUSTED_PR_DATA>` & `<REPO_LEARNINGS>` delimiter escaping against prompt injection, and zero secret/source-code logging.
+### CI-Gated, Zero-Waste Reviews
+Waits for your configured CI checks before calling the LLM. If CI fails, it short-circuits immediately to `needs_fixes` — never wasting tokens on broken builds.
 
----
+</td>
+<td width="50%" valign="top">
 
-## End-to-End Architecture
+### Self-Learning RAG Memory
+Captures human inline PR review comments (`human_feedback` & `rejected_pattern`), embeds them via Gemini `text-embedding-004`, and injects top-4 relevant lessons into future PRs.
 
-```mermaid
-flowchart TD
-    A["GitHub PR Event (opened / synchronize / reopened / ready_for_review)"] --> B["Probot Webhook Handler (HMAC-SHA256 Verified)"]
-    B --> C{"Matches PILOT_REPOSITORY, Target Branch & Non-Draft?"}
-    C -- No --> D["Record Delivery as Ignored"]
-    C -- Yes --> E["Upsert ReviewRun + Enqueue ReviewJob (PostgreSQL)"]
-    E --> F["Lease-Based Job Dispatcher"]
-    F --> G{"Selected CI Checks Complete?"}
-    G -- Pending --> H["Publish In-Progress Check Run + Schedule Poll"]
-    G -- Failed --> I["Outcome: needs_fixes"]
-    G -- Timed Out --> J["Outcome: needs_human_review"]
-    G -- Passed --> K["Fetch Changed Files + Apply Diff Budget"]
-    K --> L["Retrieve Top-4 RAG Learnings (Gemini Embeddings + Lexical Fallback)"]
-    L --> M["Call Google Gemini (Strict JSON Schema + 20s Timeout)"]
-    M --> N["Zod + Diff-Line Validation (Max 3 Findings)"]
-    N --> O["Publish GitHub Check Run + Optional PR Summary Comment"]
-    O --> P["Send Non-Blocking Slack DM / Channel Alert"]
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-    Q["Human Inline PR Comment (pull_request_review_comment)"] --> R["Classify: human_feedback vs rejected_pattern"]
-    R --> S["Embed & Store in PostgreSQL (review_learnings)"]
-    S -.-> L
-```
+### Smart Slack DM & Channel Routing
+Sends DMs directly to PR authors on `needs_fixes` (via `SLACK_USER_MAP_JSON`) and to maintainers on `pass` / `needs_human_review`, with automatic channel fallback.
+
+</td>
+<td width="50%" valign="top">
+
+### Live Dashboard & Leaderboard
+Read-only dark-themed UI at `GET /dashboard` tracking every PR review run, AI findings, check conclusions, and contributor review stats.
+
+</td>
+</tr>
+</table>
 
 ---
 
-## Deterministic Review Outcomes
+## Live Output Preview
 
-| Outcome | GitHub Check Conclusion | Trigger Condition | Slack Notification Target |
-| :--- | :--- | :--- | :--- |
-| **`pass`** | `success` | Selected CI passed, diff coverage complete, and 0 findings | `SLACK_MAINTAINER_ID` DM → `SLACK_DEFAULT_CHANNEL` |
-| **`needs_fixes`** | `failure` | Selected CI failed **or** AI found high-confidence bugs / edge cases / missing tests | PR Author DM (`SLACK_USER_MAP_JSON`) → `SLACK_DEFAULT_CHANNEL` |
-| **`needs_human_review`** | `neutral` / `action_required` | CI deadline exceeded, diff exceeded budget, AI unavailable, or invalid findings discarded | `SLACK_MAINTAINER_ID` DM → `SLACK_DEFAULT_CHANNEL` |
-
----
-
-## Tech Stack & Integrations
-
-| Layer | Technology | Role |
-| :--- | :--- | :--- |
-| **Runtime & Language** | Node.js 26 LTS (`>=26 <27`), TypeScript 5.9 | Strict ESM codebase (`"type": "module"`) |
-| **GitHub App** | Probot `^14.3.7` + Octokit REST | Webhook verification, Check Runs, PR files, PR summary comments |
-| **Database & Queue** | PostgreSQL + Prisma `^7.10.1` (`@prisma/adapter-pg`) | Durable job queue (`FOR UPDATE SKIP LOCKED`), run history, RAG memory |
-| **AI & Embeddings** | Google GenAI SDK (`@google/genai` `^3.7.0`) | `generateContent` for reviews + `text-embedding-004` for RAG vectors |
-| **Notifications** | Slack Web API (`chat.postMessage`) | Built-in `fetch` with 5s timeout, non-blocking DM & channel alerts |
-| **Validation & Logging** | Zod `^4.6.7`, Pino `^10.4.0` | Runtime env/output validation + structured redacted JSON logs |
-| **Testing & Quality** | Vitest `^5.1.2`, ESLint 10, Prettier 3 | Unit & integration tests, lint, strict typecheck |
-| **Deployment** | Docker + Render (`render.yaml`) | Automated `prisma migrate deploy` on deploy |
-
----
-
-## Project Structure
+> **What happens when a PR is opened?**
 
 ```text
-├── prisma/
-│   ├── schema.prisma                # WebhookDelivery, ReviewRun, ReviewJob, ReviewLearning
-│   └── migrations/                  # 0001_init .. 0004_rag_learnings
-├── src/
-│   ├── config/                      # Zod env validation & pilot repo config
-│   ├── database/                    # Prisma + pg pool client & readiness probe
-│   ├── diff/                        # Unified patch parser & file/line budgeter
-│   ├── github/                      # Check runs, CI inspection, PR files & summary comments
-│   ├── jobs/                        # Lease-based job repository, dispatcher, recovery & processor
-│   ├── observability/               # Pino logger, /healthz, /dashboard UI, Slack notifier
-│   ├── rag/                         # Gemini embeddings & PostgreSQL hybrid RAG store
-│   ├── reviewer/                    # Prompt builder, Gemini transport, Zod + line validation
-│   ├── services/                    # Outcome state machine, review orchestrator & worker
-│   └── webhooks/                    # pull_request, check_suite, check_run, review_comment handlers
-├── tests/
-│   ├── unit/                        # Unit tests for reviewer, worker, RAG, Slack, dashboard, env
-│   └── integration/                 # Probot HMAC signature & PostgreSQL integration tests
-├── Dockerfile
-└── render.yaml
+1. GitHub Check Run  →  "ReviewPilot PR Review — Needs fixes (2 findings)"
+2. PR Conversation   →  Summary comment with CI status, findings & diff coverage
+3. Slack DM to Author →  ⚠️ PR #42 needs fixes in praveen24lingam/PR-Reviewer-Agent (2 findings)
+4. Human Replies     →  "False positive: handled upstream" → Saved to RAG (-1 score)
 ```
 
 ---
 
-## Quick Start (Local Development)
+## How It Works Under the Hood
 
-### 1. Install dependencies & generate Prisma client
+```mermaid
+flowchart LR
+    PR["PR Opened / Updated"] --> WH["Probot Webhook\n(HMAC Verified)"]
+    WH --> Q["PostgreSQL Job Queue\n(Lease + Recovery)"]
+    Q --> CI{"CI Checks\nPassed?"}
+    CI -- No --> FIX["Check Run: needs_fixes\n+ Slack Author DM"]
+    CI -- Yes --> DIFF["Bounded Diff\n(<=25 files, <=750 lines)"]
+    DIFF --> RAG["RAG Memory\n(Top-4 Past Learnings)"]
+    RAG --> AI["Gemini LLM\n(JSON + Line Grounded)"]
+    AI --> PUB["Publish Check Run\n+ PR Comment + Slack"]
+    HC["Human Inline Comment"] --> EMB["Gemini text-embedding-004\n-> review_learnings"]
+    EMB -.-> RAG
+```
+
+---
+
+## Deterministic Outcomes
+
+| Outcome | GitHub Check | When It Triggers | Slack Alert Target |
+| :--- | :--- | :--- | :--- |
+| **`pass`** | `success` | CI passed + full diff coverage + 0 findings | `SLACK_MAINTAINER_ID` DM → Fallback Channel |
+| **`needs_fixes`** | `failure` | CI failed **or** AI found bugs / edge cases / missing tests | PR Author DM (`SLACK_USER_MAP_JSON`) → Fallback Channel |
+| **`needs_human_review`** | `neutral` | CI timed out, diff exceeded budget, or AI unavailable | `SLACK_MAINTAINER_ID` DM → Fallback Channel |
+
+---
+
+## Tech Stack
+
+| Component | Stack |
+| :--- | :--- |
+| **Runtime** | Node.js 26 LTS · TypeScript 5.9 (Strict ESM) |
+| **GitHub App** | Probot `^14.3.7` · Octokit REST · HMAC-SHA256 Webhooks |
+| **AI & RAG** | `@google/genai` (`generateContent` + `text-embedding-004`) · Hybrid Cosine + Lexical Search |
+| **Database & Queue** | PostgreSQL · Prisma `^7.10.1` · Atomic `FOR UPDATE SKIP LOCKED` |
+| **Notifications** | Slack Web API (`chat.postMessage` via native `fetch`) |
+| **Observability & QA** | Pino Redacted JSON Logs · Vitest · ESLint 10 · Prettier 3 |
+| **Hosting** | Docker · Render Web Service (`render.yaml`) |
+
+---
+
+<details>
+<summary><strong>Quick Start & Local Setup</strong></summary>
+
 ```bash
-nvm use                              # Node 26 LTS (.nvmrc)
+nvm use                  # Node 26 LTS (.nvmrc)
 npm ci
 npx prisma generate
-```
-
-### 2. Configure environment
-```bash
-cp .env.example .env
-# Edit .env with your local PostgreSQL URL, GitHub App test credentials, and Gemini key
+cp .env.example .env     # Add local Postgres, GitHub App & Gemini key
 npx prisma migrate deploy
-```
-
-### 3. Run in development
-```bash
 npm run dev
 ```
 
----
+</details>
 
-## Verification & Testing
+<details>
+<summary><strong>Testing & Verification Commands</strong></summary>
 
 ```bash
-npm run format:check                 # Prettier check
-npm run lint                         # ESLint check
-npm run typecheck                    # TypeScript strict check
-npm test                             # Unit & Probot integration tests (DB tests skipped unless TEST_DATABASE_URL is set)
-npm run build                        # Compile to dist/
+npm run format:check     # Prettier formatting check
+npm run lint             # ESLint strict check
+npm run typecheck        # TypeScript check
+npm test                 # Unit + Probot signature tests
+npm run build            # Compile dist/
 ```
 
-To also run the PostgreSQL integration suite (`tests/integration/database.test.ts`) against a disposable local container:
+To run PostgreSQL integration tests (`tests/integration/database.test.ts`):
 
 ```bash
 docker run -d --rm --name ngpr-test-pg \
@@ -154,62 +147,51 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:55432/ngpr_test npx prisma
 TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:55432/ngpr_test npm test
 ```
 
----
-
-## Environment Variables
+</details>
 
 <details>
-<summary><strong>Click to expand complete Environment Variables Reference</strong></summary>
+<summary><strong>Environment Variables Reference</strong></summary>
 
-### Core & GitHub App (Required)
-| Variable | Default | Description |
+| Variable | Required | Description |
 | :--- | :--- | :--- |
-| `NODE_ENV` | `development` | `production` rejects `REVIEWER_MODE=fake` and placeholder repos |
-| `DATABASE_URL` | — | PostgreSQL connection string |
-| `APP_ID` | — | Numeric GitHub App ID |
-| `WEBHOOK_SECRET` | — | GitHub webhook HMAC secret |
-| `PRIVATE_KEY` | — | GitHub App private key (PEM or base64), or use `PRIVATE_KEY_PATH` |
-| `PILOT_REPOSITORY` | `OWNER/REPOSITORY` | Target repository (`owner/repo`) |
-| `PILOT_TARGET_BRANCH` | `main` | Target base branch to review |
-| `SELECTED_CI_CHECKS_JSON` | `[]` | JSON array of CI check run names to wait for |
+| `NODE_ENV` | Yes | `production` on Render (`fake` mode rejected in prod) |
+| `DATABASE_URL` | Yes | PostgreSQL connection URL |
+| `APP_ID` / `WEBHOOK_SECRET` / `PRIVATE_KEY` | Yes | GitHub App credentials |
+| `PILOT_REPOSITORY` / `PILOT_TARGET_BRANCH` | Yes | Target `owner/repo` and base branch (`main`) |
+| `SELECTED_CI_CHECKS_JSON` | Yes | JSON array of CI check names to wait for |
+| `REVIEWER_MODE` / `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` | Yes | `llm` / `gemini` / model / Gemini API key |
+| `RAG_ENABLED` / `EMBEDDING_MODEL` | No | `true` / `text-embedding-004` |
+| `SLACK_BOT_TOKEN` / `SLACK_MAINTAINER_ID` / `SLACK_DEFAULT_CHANNEL` | No | Slack Bot (`xoxb-...`) + DM/channel IDs |
+| `SLACK_USER_MAP_JSON` | No | `{"github-username":"SLACK_MEMBER_ID"}` |
+| `POST_PR_COMMENT` / `DASHBOARD_TOKEN` | No | `true`/`false` PR comment toggle & optional dashboard auth |
 
-### AI Reviewer & RAG
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `REVIEWER_MODE` | `fake` | Use `llm` in production (`fake` is local/test only) |
-| `LLM_PROVIDER` | — | `gemini` |
-| `LLM_MODEL` | — | Gemini model name (e.g., `gemini-2.5-flash`) |
-| `LLM_API_KEY` | — | Google Gemini API key (used for reviews + RAG embeddings) |
-| `RAG_ENABLED` | `true` | Enable/disable self-learning RAG memory |
-| `EMBEDDING_MODEL` | `text-embedding-004` | Gemini embedding model for RAG |
+</details>
 
-### Slack Notifications, PR Comments & Dashboard (Optional)
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `SLACK_BOT_TOKEN` | — | Slack Bot OAuth token (`xoxb-...`, requires `chat:write`) |
-| `SLACK_MAINTAINER_ID` | — | Slack Member ID (`U...`) for `pass` / `needs_human_review` DMs |
-| `SLACK_DEFAULT_CHANNEL` | — | Fallback Slack Channel ID (`C...`) for unmapped users |
-| `SLACK_USER_MAP_JSON` | `{}` | JSON map `{"github-username":"SLACK_MEMBER_ID"}` for author DMs |
-| `POST_PR_COMMENT` | `false` | Set `true` to post/update a summary comment on the PR Conversation tab |
-| `DASHBOARD_TOKEN` | — | Optional bearer/query token protecting `GET /dashboard` |
-| `JOB_LEASE_SECONDS` | `300` | Worker job lease duration (30–3600s) |
-| `MAX_JOB_ATTEMPTS` | `4` | Max retry attempts per job (1–10) |
+<details>
+<summary><strong>Project Structure</strong></summary>
+
+```text
+├── prisma/                  # Schema + migrations (0001_init .. 0004_rag_learnings)
+├── src/
+│   ├── config/              # Zod env validation & pilot repository config
+│   ├── database/            # Prisma client + health probe
+│   ├── diff/                # Patch parser & file/line budgeter
+│   ├── github/              # Check runs, CI checks, PR files & summary comments
+│   ├── jobs/                # Lease-based job queue, dispatcher & recovery
+│   ├── observability/       # Pino logger, /healthz, /dashboard UI, Slack notifier
+│   ├── rag/                 # Gemini embeddings & PostgreSQL hybrid RAG store
+│   ├── reviewer/            # Prompt builder, Gemini transport, Zod + line validator
+│   ├── services/            # Outcome state machine, orchestrator & review worker
+│   └── webhooks/            # PR, check_suite, check_run & review_comment listeners
+└── tests/                   # Unit & integration test suite (Vitest)
+```
 
 </details>
 
 ---
 
-## HTTP Endpoints
+<div align="center">
 
-- **`GET /healthz`** — Liveness probe (`200 {"status":"ok"}`)
-- **`GET /readyz`** — Database readiness probe
-- **`GET /dashboard`** — Read-only operations dashboard & contributor leaderboard
+Built with ❤️ for cleaner, smarter pull requests · [Handoff Docs](HANDOFF.md) · [Deployment Runbook](docs/DEPLOYMENT_RUNBOOK.md)
 
----
-
-## Documentation
-
-- [`HANDOFF.md`](HANDOFF.md) — Maintainer handoff & acceptance status
-- [`docs/PRD.md`](docs/PRD.md) — Product requirements & MVP scope
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — System architecture & reliability design
-- [`docs/DEPLOYMENT_RUNBOOK.md`](docs/DEPLOYMENT_RUNBOOK.md) — Render deployment, secrets & operations runbook
+</div>
