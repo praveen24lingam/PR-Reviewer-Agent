@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="100%" fill="none">
+  <defs>
+    <linearGradient id="doBg" x1="0" y1="0" x2="434" y2="204" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07261E" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <linearGradient id="dontBg" x1="0" y1="0" x2="434" y2="204" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#281019" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+  </defs>
+
+  <!-- Left Panel: What ReviewPilot Enforces -->
+  <g transform="translate(8, 8)">
+    <rect width="434" height="204" rx="14" fill="url(#doBg)" stroke="#10B981" stroke-opacity="0.45" stroke-width="1.5" />
+    <rect x="20" y="18" width="142" height="22" rx="6" fill="#047857" fill-opacity="0.45" />
+    <text x="91" y="33" text-anchor="middle" fill="#6EE7B7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.6">BUILT-IN DISCIPLINE</text>
+
+    <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="600">
+      <circle cx="28" cy="68" r="4" fill="#34D399" />
+      <text x="42" y="72" fill="#ECFDF5">Waits for <tspan fill="#6EE7B7" font-weight="800">your selected CI checks</tspan> before LLM calls</text>
+
+      <circle cx="28" cy="98" r="4" fill="#34D399" />
+      <text x="42" y="102" fill="#ECFDF5">Grounds every finding to <tspan fill="#6EE7B7" font-weight="800">real changed diff lines</tspan></text>
+
+      <circle cx="28" cy="128" r="4" fill="#34D399" />
+      <text x="42" y="132" fill="#ECFDF5">Drops hallucinations outside the PR diff automatically</text>
+
+      <circle cx="28" cy="158" r="4" fill="#34D399" />
+      <text x="42" y="162" fill="#ECFDF5">Learns your team's taste via <tspan fill="#6EE7B7" font-weight="800">PostgreSQL RAG</tspan></text>
+
+      <circle cx="28" cy="188" r="4" fill="#34D399" />
+      <text x="42" y="192" fill="#ECFDF5">Pings the right author or maintainer on <tspan fill="#6EE7B7" font-weight="800">Slack</tspan></text>
+    </g>
+  </g>
+
+  <!-- Right Panel: Hard Boundaries -->
+  <g transform="translate(458, 8)">
+    <rect width="434" height="204" rx="14" fill="url(#dontBg)" stroke="#F43F5E" stroke-opacity="0.45" stroke-width="1.5" />
+    <rect x="20" y="18" width="142" height="22" rx="6" fill="#9F1239" fill-opacity="0.45" />
+    <text x="91" y="33" text-anchor="middle" fill="#FDA4AF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.6">HARD BOUNDARIES</text>
+
+    <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="600">
+      <circle cx="28" cy="68" r="4" fill="#FB7185" />
+      <text x="42" y="72" fill="#FFF1F2">Never <tspan fill="#FDA4AF" font-weight="800">merges, approves, or blocks</tspan> PRs autonomously</text>
+
+      <circle cx="28" cy="98" r="4" fill="#FB7185" />
+      <text x="42" y="102" fill="#FFF1F2">Never burns Gemini tokens on a <tspan fill="#FDA4AF" font-weight="800">failing CI build</tspan></text>
+
+      <circle cx="28" cy="128" r="4" fill="#FB7185" />
+      <text x="42" y="132" fill="#FFF1F2">Never emits a silent false <tspan fill="#FDA4AF" font-weight="800">Pass</tspan> when AI is down</text>
+
+      <circle cx="28" cy="158" r="4" fill="#FB7185" />
+      <text x="42" y="162" fill="#FFF1F2">Never logs secrets, prompts, or raw source patches</text>
+
+      <circle cx="28" cy="188" r="4" fill="#FB7185" />
+      <text x="42" y="192" fill="#FFF1F2">Never trusts raw PR text (<tspan fill="#FDA4AF" font-weight="800">delimiter-escaped</tspan>)</text>
+    </g>
+  </g>
+</svg>

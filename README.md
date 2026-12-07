@@ -41,24 +41,24 @@
 
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
-## 🧭 Table of Contents
+## Navigation
 
 <table>
 <tr>
-<td>
+<td width="50%">
 
-- [🎬 Watch a Review Happen](#-watch-a-review-happen)
-- [🔄 How It Works](#-how-it-works)
-- [✨ Core Capabilities](#-core-capabilities)
-- [🚦 Deterministic Outcomes](#-deterministic-outcomes)
+- [**Live Review Terminal**](#-live-review-terminal)
+- [**Architecture & Sequence**](#-architecture--sequence)
+- [**Core Capabilities**](#-core-capabilities)
+- [**Deterministic Outcomes**](#-deterministic-outcomes)
 
 </td>
-<td>
+<td width="50%">
 
-- [🔔 Slack Alerts & RAG Memory](#-smart-slack-alerts--rag-memory)
-- [🧰 Tech Stack](#-tech-stack)
-- [⚡ Quick Start](#-quick-start)
-- [📚 Reference](#-reference)
+- [**Slack Alerts & RAG Memory**](#-slack-alerts--rag-memory)
+- [**Tech Stack**](#-tech-stack)
+- [**Quick Start**](#-quick-start)
+- [**Reference & Docs**](#-reference--docs)
 
 </td>
 </tr>
@@ -76,9 +76,9 @@
 
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
-## 🎬 Watch a Review Happen
+## Live Review Terminal
 
-Every time a PR is opened or updated, ReviewPilot runs this sequence end to end. Here is what one run looks like:
+> End-to-end execution trace from **GitHub webhook** → **CI Gate** → **Gemini + RAG** → **Slack DM**:
 
 <div align="center">
   <img src="docs/assets/review-terminal.svg" alt="Animated terminal showing a ReviewPilot review run from webhook to Slack DM" />
@@ -86,14 +86,14 @@ Every time a PR is opened or updated, ReviewPilot runs this sequence end to end.
 
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
-## 🔄 How It Works
+## Architecture & Sequence
 
 <div align="center">
   <img src="docs/assets/pipeline-flow.svg" alt="ReviewPilot Animated Pipeline Flow" />
 </div>
 
 <details>
-<summary><b>🔍 See the full request sequence (Mermaid diagram)</b></summary>
+<summary><strong>Inspect full request sequence diagram (Mermaid)</strong></summary>
 
 <br />
 
@@ -134,57 +134,34 @@ sequenceDiagram
 
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
-## ✨ Core Capabilities
+## Core Capabilities
 
 <div align="center">
   <img src="docs/assets/feature-cards.svg" alt="ReviewPilot Animated Feature Cards" />
+  <br /><br />
+  <img src="docs/assets/guardrails-card.svg" alt="ReviewPilot Built-In Discipline and Hard Boundaries" />
 </div>
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🎯 What it does
-- ✅ Waits for **your** selected CI checks first
-- ✅ Reviews only the **real changed lines**
-- ✅ Drops any finding that points outside the diff
-- ✅ Learns your team's review taste over time
-- ✅ Pings the **right person** on Slack
-
-</td>
-<td width="50%" valign="top">
-
-### 🚫 What it never does
-- ❌ Merge, approve, or request changes
-- ❌ Burn LLM tokens on a broken build
-- ❌ Report a silent false **Pass** when AI is down
-- ❌ Invent files or line numbers
-- ❌ Trust raw PR text inside the prompt
-
-</td>
-</tr>
-</table>
 
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
-## 🚦 Deterministic Outcomes
+## Deterministic Outcomes
 
 <div align="center">
   <img src="docs/assets/outcome-engine.svg" alt="Animated outcome engine routing to pass, needs_fixes, or needs_human_review" />
 </div>
 
-| Outcome | GitHub Check | When It Triggers | Slack Notification Target |
+| Outcome | GitHub Check | Trigger Condition | Slack Routing |
 | :--- | :---: | :--- | :--- |
-| 🟢 **`pass`** | `success` | CI passed + full diff coverage + 0 findings | `SLACK_MAINTAINER_ID` DM → Fallback Channel |
-| 🔴 **`needs_fixes`** | `failure` | CI failed **or** AI found bugs / edge cases / missing tests | PR Author DM (`SLACK_USER_MAP_JSON`) → Fallback Channel |
-| 🟡 **`needs_human_review`** | `neutral` | CI timed out, diff exceeded budget, or AI unavailable | `SLACK_MAINTAINER_ID` DM → Fallback Channel |
+| ![pass](https://img.shields.io/badge/pass-10B981?style=flat-square) | `success` | **CI passed** + full diff coverage + **0 findings** | **`SLACK_MAINTAINER_ID` DM** → Fallback Channel |
+| ![needs_fixes](https://img.shields.io/badge/needs__fixes-EF4444?style=flat-square) | `failure` | **CI failed** or AI found bugs / edge cases / missing tests | **PR Author DM** (`SLACK_USER_MAP_JSON`) → Fallback Channel |
+| ![needs_human_review](https://img.shields.io/badge/needs__human__review-F59E0B?style=flat-square) | `neutral` | **CI timed out**, diff exceeded budget, or **AI unavailable** | **`SLACK_MAINTAINER_ID` DM** → Fallback Channel |
 
 > [!NOTE]
-> ReviewPilot is **advisory only**. It never merges, approves, or requests changes. Maintainers make every merge decision.
+> **Advisory Only:** ReviewPilot never merges, approves, or requests changes. Maintainers retain 100% control over every merge decision.
 
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
-## 🔔 Smart Slack Alerts & RAG Memory
+## Slack Alerts & RAG Memory
 
 <div align="center">
   <img src="docs/assets/rag-and-slack.svg" alt="ReviewPilot Slack DMs and Self-Learning RAG" />
@@ -195,7 +172,7 @@ sequenceDiagram
 
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
-## 🧰 Tech Stack
+## Tech Stack
 
 <div align="center">
   <img src="https://skillicons.dev/icons?i=ts,nodejs,postgres,prisma,docker,githubactions,vitest&perline=7" alt="Tech stack icons" />
@@ -203,30 +180,30 @@ sequenceDiagram
 
 <br />
 
-| Component | Stack |
-| :--- | :--- |
-| ⚙️ **Runtime** | Node.js 26 LTS · TypeScript 5.9 (Strict ESM) |
-| 🤖 **GitHub App** | Probot `^14.3.7` · Octokit REST · HMAC-SHA256 Webhooks |
-| 🧠 **AI & RAG** | `@google/genai` (`generateContent` + `text-embedding-004`) · Hybrid Cosine + Lexical Search |
-| 🗄️ **Database & Queue** | PostgreSQL · Prisma `^7.10.1` · Atomic `FOR UPDATE SKIP LOCKED` |
-| 💬 **Notifications** | Slack Web API (`chat.postMessage` via native `fetch`) |
-| 🔭 **Observability & QA** | Pino Redacted JSON Logs · Vitest · ESLint 10 · Prettier 3 |
-| ☁️ **Hosting** | Docker · Render Web Service (`render.yaml`) |
+| Layer | Technology | Role |
+| :--- | :--- | :--- |
+| ![Runtime](https://img.shields.io/badge/Runtime-0F172A?style=flat-square) | **Node.js 26 LTS · TypeScript 5.9** | Strict ESM codebase (`"type": "module"`) |
+| ![GitHub](https://img.shields.io/badge/GitHub_App-1E293B?style=flat-square) | **Probot `^14.3.7` · Octokit REST** | HMAC-SHA256 webhooks, Check Runs & PR summary comments |
+| ![AI](https://img.shields.io/badge/AI_%26_RAG-1D4ED8?style=flat-square) | **`@google/genai` (`generateContent` + `text-embedding-004`)** | Structured JSON code review + hybrid cosine/lexical RAG |
+| ![DB](https://img.shields.io/badge/Database-047857?style=flat-square) | **PostgreSQL · Prisma `^7.10.1`** | Atomic `FOR UPDATE SKIP LOCKED` job queue + `review_learnings` |
+| ![Slack](https://img.shields.io/badge/Slack-9D174D?style=flat-square) | **Slack Web API (`chat.postMessage`)** | Native `fetch` with 5s timeout, non-blocking DM & channel alerts |
+| ![QA](https://img.shields.io/badge/QA_%26_Logs-6D28D9?style=flat-square) | **Pino · Vitest · ESLint 10 · Prettier 3** | Redacted structured JSON logs + unit & integration test suite |
+| ![Host](https://img.shields.io/badge/Hosting-0369A1?style=flat-square) | **Docker · Render (`render.yaml`)** | Automated `npx prisma migrate deploy` on deploy |
 
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
-## ⚡ Quick Start
+## Quick Start
 
 ```bash
-nvm use                  # 1️⃣  Node 26 LTS (.nvmrc)
-npm ci                   # 2️⃣  Install dependencies
-npx prisma generate      # 3️⃣  Generate Prisma client
-cp .env.example .env     # 4️⃣  Add local Postgres, GitHub App & Gemini key
-npx prisma migrate deploy  # 5️⃣  Apply migrations
-npm run dev              # 6️⃣  Start ReviewPilot 🚀
+nvm use                    # Node 26 LTS (.nvmrc)
+npm ci                     # Install dependencies
+npx prisma generate        # Generate Prisma client
+cp .env.example .env       # Configure Postgres, GitHub App & Gemini key
+npx prisma migrate deploy  # Apply database migrations
+npm run dev                # Start ReviewPilot
 ```
 
-## 📚 Reference
+## Reference & Docs
 
 <details>
 <summary><b>🧪 Testing & Verification Commands</b></summary>
@@ -314,7 +291,7 @@ TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:55432/ngpr_test npm t
 
 <img src="docs/assets/divider.svg" alt="" width="100%" />
 
-## ⭐ Star History
+## Star History
 
 <div align="center">
   <a href="https://star-history.com/#praveen24lingam/PR-Reviewer-Agent&Date">
