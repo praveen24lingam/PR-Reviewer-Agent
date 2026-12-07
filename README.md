@@ -1,22 +1,34 @@
 <div align="center">
 
-<a href="https://github.com/praveen24lingam/PR-Reviewer-Agent">
-  <img src="https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=700&size=34&duration=3200&pause=1000&color=38BDF8&center=true&vCenter=true&width=720&height=70&lines=ReviewPilot+%E2%80%94+AI+PR+Reviewer;CI-Gated.+Diff-Grounded.+Self-Learning.;Built+with+Gemini+%2B+Probot+%2B+RAG+%2B+Slack" alt="ReviewPilot Typing Banner" />
+<a href="https://pr-reviewer-agent-i3su.onrender.com/dashboard">
+  <img src="docs/assets/hero-banner.svg" alt="ReviewPilot Animated Hero Banner" />
 </a>
 
-**An autonomous, CI-gated GitHub App that reviews PRs with Google Gemini, learns from human feedback via RAG, and alerts your team on Slack.**
+<br />
+
+<a href="https://github.com/praveen24lingam/PR-Reviewer-Agent">
+  <img src="https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=600&size=20&duration=3000&pause=900&color=7DD3FC&center=true&vCenter=true&width=680&height=36&lines=Waits+for+CI+before+spending+LLM+tokens...;Grounds+every+finding+to+real+changed+diff+lines...;Learns+from+human+review+comments+via+RAG...;Alerts+PR+authors+%26+maintainers+on+Slack+automatically!" alt="ReviewPilot Live Capabilities" />
+</a>
+
+<br />
 
 [![CI](https://img.shields.io/github/actions/workflow/status/praveen24lingam/PR-Reviewer-Agent/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI%20Build)](https://github.com/praveen24lingam/PR-Reviewer-Agent/actions)
 [![Last Commit](https://img.shields.io/github/last-commit/praveen24lingam/PR-Reviewer-Agent?style=flat-square&logo=git&logoColor=white&color=8B5CF6)](https://github.com/praveen24lingam/PR-Reviewer-Agent/commits/main)
 [![GitHub Stars](https://img.shields.io/github/stars/praveen24lingam/PR-Reviewer-Agent?style=flat-square&logo=github&color=F59E0B)](https://github.com/praveen24lingam/PR-Reviewer-Agent/stargazers)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-10B981?style=flat-square)](https://github.com/praveen24lingam/PR-Reviewer-Agent/pulls)
 [![Node 26](https://img.shields.io/badge/Node.js-26_LTS-339933?style=flat-square&logo=nodedotjs&logoColor=white)](.nvmrc)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](tsconfig.json)
+[![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=flat-square&logo=prisma&logoColor=white)](prisma/schema.prisma)
 
-<br />
+**[Live Dashboard](https://pr-reviewer-agent-i3su.onrender.com/dashboard)** · **[Health Probe](https://pr-reviewer-agent-i3su.onrender.com/healthz)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Report Bug](https://github.com/praveen24lingam/PR-Reviewer-Agent/issues)**
 
-**[Live Dashboard](https://pr-reviewer-agent-i3su.onrender.com/dashboard)** · **[Health Probe](https://pr-reviewer-agent-i3su.onrender.com/healthz)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Report Issue](https://github.com/praveen24lingam/PR-Reviewer-Agent/issues)**
+</div>
 
+---
+
+## Animated Pipeline & Self-Learning Loop
+
+<div align="center">
+  <img src="docs/assets/pipeline-flow.svg" alt="ReviewPilot Animated Pipeline Flow" />
 </div>
 
 ---
@@ -28,7 +40,7 @@
 <td width="50%" valign="top">
 
 ### CI-Gated, Zero-Waste Reviews
-Waits for your configured CI checks before calling the LLM. If CI fails, it short-circuits immediately to `needs_fixes` — never wasting tokens on broken builds.
+Waits for your configured CI checks before calling Gemini. If CI fails, it short-circuits immediately to `needs_fixes` — never wasting LLM tokens on broken builds.
 
 </td>
 <td width="50%" valign="top">
@@ -58,38 +70,18 @@ Read-only dark-themed UI at `GET /dashboard` tracking every PR review run, AI fi
 
 ## Live Output Preview
 
-> **What happens when a PR is opened?**
-
 ```text
-1. GitHub Check Run  →  "ReviewPilot PR Review — Needs fixes (2 findings)"
-2. PR Conversation   →  Summary comment with CI status, findings & diff coverage
-3. Slack DM to Author →  ⚠️ PR #42 needs fixes in praveen24lingam/PR-Reviewer-Agent (2 findings)
-4. Human Replies     →  "False positive: handled upstream" → Saved to RAG (-1 score)
-```
-
----
-
-## How It Works Under the Hood
-
-```mermaid
-flowchart LR
-    PR["PR Opened / Updated"] --> WH["Probot Webhook\n(HMAC Verified)"]
-    WH --> Q["PostgreSQL Job Queue\n(Lease + Recovery)"]
-    Q --> CI{"CI Checks\nPassed?"}
-    CI -- No --> FIX["Check Run: needs_fixes\n+ Slack Author DM"]
-    CI -- Yes --> DIFF["Bounded Diff\n(<=25 files, <=750 lines)"]
-    DIFF --> RAG["RAG Memory\n(Top-4 Past Learnings)"]
-    RAG --> AI["Gemini LLM\n(JSON + Line Grounded)"]
-    AI --> PUB["Publish Check Run\n+ PR Comment + Slack"]
-    HC["Human Inline Comment"] --> EMB["Gemini text-embedding-004\n-> review_learnings"]
-    EMB -.-> RAG
+1. GitHub Check Run    →  "ReviewPilot PR Review — Needs fixes (2 findings)"
+2. PR Conversation     →  Summary comment with CI status, findings & diff coverage
+3. Slack DM to Author  →  ⚠️ PR #42 needs fixes in praveen24lingam/PR-Reviewer-Agent (2 findings)
+4. Human Replies       →  "False positive: handled upstream" → Saved to RAG (score: -1)
 ```
 
 ---
 
 ## Deterministic Outcomes
 
-| Outcome | GitHub Check | When It Triggers | Slack Alert Target |
+| Outcome | GitHub Check | When It Triggers | Slack Notification Target |
 | :--- | :--- | :--- | :--- |
 | **`pass`** | `success` | CI passed + full diff coverage + 0 findings | `SLACK_MAINTAINER_ID` DM → Fallback Channel |
 | **`needs_fixes`** | `failure` | CI failed **or** AI found bugs / edge cases / missing tests | PR Author DM (`SLACK_USER_MAP_JSON`) → Fallback Channel |
@@ -192,6 +184,6 @@ TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:55432/ngpr_test npm t
 
 <div align="center">
 
-Built with ❤️ for cleaner, smarter pull requests · [Handoff Docs](HANDOFF.md) · [Deployment Runbook](docs/DEPLOYMENT_RUNBOOK.md)
+Built for cleaner, smarter pull requests · [Handoff Docs](HANDOFF.md) · [Deployment Runbook](docs/DEPLOYMENT_RUNBOOK.md)
 
 </div>
