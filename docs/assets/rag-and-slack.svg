@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" width="100%" fill="none">
+  <defs>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="900" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1120" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="250" rx="16" fill="url(#cardBg)" stroke="#1E293B" stroke-width="1.5" />
+
+  <!-- Left Card: Slack DM Routing -->
+  <g transform="translate(24, 22)">
+    <rect width="414" height="206" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.2" />
+    <circle cx="24" cy="26" r="6" fill="#F472B6">
+      <animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite" />
+    </circle>
+    <text x="38" y="30" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="700">Smart Slack DM &amp; Channel Alerts</text>
+
+    <!-- Slack Message Bubble -->
+    <rect x="18" y="48" width="378" height="86" rx="8" fill="#1E293B" stroke="#F472B6" stroke-opacity="0.35" />
+    <rect x="18" y="48" width="4" height="86" rx="2" fill="#F472B6" />
+    <text x="32" y="69" fill="#FBCFE8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">ReviewPilot Bot  [APP]</text>
+    <text x="32" y="89" fill="#E2E8F0" font-family="ui-monospace, monospace" font-size="11">⚠️ PR #42 needs fixes · 2 AI findings</text>
+    <text x="32" y="107" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10.5">Target: Author DM (SLACK_USER_MAP_JSON)</text>
+    <text x="32" y="123" fill="#64748B" font-family="ui-monospace, monospace" font-size="10.5">Fallback: #pr-alerts (SLACK_DEFAULT_CHANNEL)</text>
+
+    <!-- Routing Pills -->
+    <rect x="18" y="148" width="182" height="40" rx="8" fill="#1F1221" stroke="#F472B6" stroke-opacity="0.4" />
+    <text x="109" y="165" text-anchor="middle" fill="#FBCFE8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">needs_fixes → Author DM</text>
+    <text x="109" y="180" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10">No email mismatch</text>
+
+    <rect x="214" y="148" width="182" height="40" rx="8" fill="#0F2922" stroke="#10B981" stroke-opacity="0.4" />
+    <text x="305" y="165" text-anchor="middle" fill="#6EE7B7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">pass → Maintainer DM</text>
+    <text x="305" y="180" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10">Deduplicated delivery</text>
+  </g>
+
+  <!-- Right Card: Self-Learning RAG Memory -->
+  <g transform="translate(462, 22)">
+    <rect width="414" height="206" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.2" />
+    <circle cx="24" cy="26" r="6" fill="#34D399">
+      <animate attributeName="opacity" values="1;0.35;1" dur="1.8s" begin="0.6s" repeatCount="indefinite" />
+    </circle>
+    <text x="38" y="30" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="700">Self-Learning RAG Memory</text>
+
+    <!-- Animated Vector Bars -->
+    <g transform="translate(18, 48)">
+      <rect width="378" height="44" rx="8" fill="#1E293B" stroke="#34D399" stroke-opacity="0.35" />
+      <text x="14" y="19" fill="#6EE7B7" font-family="ui-monospace, monospace" font-size="11" font-weight="700">text-embedding-004 → review_learnings</text>
+      <text x="14" y="35" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="10">Cosine similarity + lexical + file-path boost</text>
+
+      <!-- Animated equalizer/vector bars -->
+      <rect x="314" y="16" width="5" height="14" rx="2" fill="#34D399">
+        <animate attributeName="height" values="8;22;8" dur="1.2s" repeatCount="indefinite" />
+        <animate attributeName="y" values="20;13;20" dur="1.2s" repeatCount="indefinite" />
+      </rect>
+      <rect x="324" y="12" width="5" height="20" rx="2" fill="#38BDF8">
+        <animate attributeName="height" values="20;8;20" dur="1.2s" repeatCount="indefinite" />
+        <animate attributeName="y" values="14;20;14" dur="1.2s" repeatCount="indefinite" />
+      </rect>
+      <rect x="334" y="16" width="5" height="14" rx="2" fill="#818CF8">
+        <animate attributeName="height" values="10;24;10" dur="1.2s" begin="0.2s" repeatCount="indefinite" />
+        <animate attributeName="y" values="19;12;19" dur="1.2s" begin="0.2s" repeatCount="indefinite" />
+      </rect>
+      <rect x="344" y="14" width="5" height="18" rx="2" fill="#34D399">
+        <animate attributeName="height" values="18;9;18" dur="1.2s" begin="0.4s" repeatCount="indefinite" />
+        <animate attributeName="y" values="15;20;15" dur="1.2s" begin="0.4s" repeatCount="indefinite" />
+      </rect>
+      <rect x="354" y="16" width="5" height="14" rx="2" fill="#38BDF8">
+        <animate attributeName="height" values="9;21;9" dur="1.2s" begin="0.6s" repeatCount="indefinite" />
+        <animate attributeName="y" values="20;14;20" dur="1.2s" begin="0.6s" repeatCount="indefinite" />
+      </rect>
+    </g>
+
+    <!-- Feedback Rows -->
+    <rect x="18" y="104" width="378" height="38" rx="8" fill="#0F2922" stroke="#10B981" stroke-opacity="0.35" />
+    <text x="30" y="127" fill="#6EE7B7" font-family="ui-monospace, monospace" font-size="11">+1 human_feedback  →  "Validate JWT exp before trusting"</text>
+
+    <rect x="18" y="150" width="378" height="38" rx="8" fill="#2A1215" stroke="#F87171" stroke-opacity="0.35" />
+    <text x="30" y="173" fill="#FCA5A5" font-family="ui-monospace, monospace" font-size="11">-1 rejected_pattern → "False positive: handled upstream"</text>
+  </g>
+</svg>

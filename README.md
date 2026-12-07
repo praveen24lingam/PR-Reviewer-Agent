@@ -25,10 +25,30 @@
 
 ---
 
-## Animated Pipeline & Self-Learning Loop
+## Live Operations Dashboard
+
+> Real-time dark UI at `GET /dashboard` — tracks every PR run, CI gate status, AI findings, and contributor clean-pass leaderboard.
+
+<div align="center">
+  <a href="https://pr-reviewer-agent-i3su.onrender.com/dashboard">
+    <img src="docs/assets/dashboard-preview.png" alt="ReviewPilot Live Operations Dashboard Screenshot" width="100%" />
+  </a>
+</div>
+
+---
+
+## Animated Review & Self-Learning Pipeline
 
 <div align="center">
   <img src="docs/assets/pipeline-flow.svg" alt="ReviewPilot Animated Pipeline Flow" />
+</div>
+
+---
+
+## Smart Slack Alerts & RAG Memory
+
+<div align="center">
+  <img src="docs/assets/rag-and-slack.svg" alt="ReviewPilot Slack DMs and Self-Learning RAG" />
 </div>
 
 ---
@@ -59,23 +79,12 @@ Sends DMs directly to PR authors on `needs_fixes` (via `SLACK_USER_MAP_JSON`) an
 </td>
 <td width="50%" valign="top">
 
-### Live Dashboard & Leaderboard
-Read-only dark-themed UI at `GET /dashboard` tracking every PR review run, AI findings, check conclusions, and contributor review stats.
+### Security-First Prompt Defense
+HMAC-SHA256 webhook verification, `<UNTRUSTED_PR_DATA>` & `<REPO_LEARNINGS>` delimiter escaping against prompt injection, and zero secret/source-code logging.
 
 </td>
 </tr>
 </table>
-
----
-
-## Live Output Preview
-
-```text
-1. GitHub Check Run    →  "ReviewPilot PR Review — Needs fixes (2 findings)"
-2. PR Conversation     →  Summary comment with CI status, findings & diff coverage
-3. Slack DM to Author  →  ⚠️ PR #42 needs fixes in praveen24lingam/PR-Reviewer-Agent (2 findings)
-4. Human Replies       →  "False positive: handled upstream" → Saved to RAG (score: -1)
-```
 
 ---
 
