@@ -25,9 +25,8 @@
 
 ---
 
-## Live Operations Dashboard
-
-> Real-time dark UI at `GET /dashboard` — tracks every PR run, CI gate status, AI findings, and contributor clean-pass leaderboard.
+> [!TIP]
+> **Live on Render:** Open the [ReviewPilot Operations Dashboard](https://pr-reviewer-agent-i3su.onrender.com/dashboard) to inspect real-time PR review runs, AI findings, and the contributor clean-pass leaderboard.
 
 <div align="center">
   <a href="https://pr-reviewer-agent-i3su.onrender.com/dashboard">
@@ -45,46 +44,22 @@
 
 ---
 
+## Core Capabilities
+
+<div align="center">
+  <img src="docs/assets/feature-cards.svg" alt="ReviewPilot Colored Feature Cards" />
+</div>
+
+---
+
 ## Smart Slack Alerts & RAG Memory
 
 <div align="center">
   <img src="docs/assets/rag-and-slack.svg" alt="ReviewPilot Slack DMs and Self-Learning RAG" />
 </div>
 
----
-
-## What Makes ReviewPilot Different?
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### CI-Gated, Zero-Waste Reviews
-Waits for your configured CI checks before calling Gemini. If CI fails, it short-circuits immediately to `needs_fixes` — never wasting LLM tokens on broken builds.
-
-</td>
-<td width="50%" valign="top">
-
-### Self-Learning RAG Memory
-Captures human inline PR review comments (`human_feedback` & `rejected_pattern`), embeds them via Gemini `text-embedding-004`, and injects top-4 relevant lessons into future PRs.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### Smart Slack DM & Channel Routing
-Sends DMs directly to PR authors on `needs_fixes` (via `SLACK_USER_MAP_JSON`) and to maintainers on `pass` / `needs_human_review`, with automatic channel fallback.
-
-</td>
-<td width="50%" valign="top">
-
-### Security-First Prompt Defense
-HMAC-SHA256 webhook verification, `<UNTRUSTED_PR_DATA>` & `<REPO_LEARNINGS>` delimiter escaping against prompt injection, and zero secret/source-code logging.
-
-</td>
-</tr>
-</table>
+> [!IMPORTANT]
+> **Self-Learning Loop:** Every human inline PR review comment (`pull_request_review_comment`) is automatically embedded with Gemini `text-embedding-004` and stored in `review_learnings` — no `pgvector` extension required.
 
 ---
 
