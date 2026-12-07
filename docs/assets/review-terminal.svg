@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="100%" fill="none">
+  <defs>
+    <linearGradient id="tBg" x1="0" y1="0" x2="900" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A0F1C" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+    <linearGradient id="tBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#F472B6" />
+    </linearGradient>
+    <radialGradient id="tGlow" cx="80%" cy="0%" r="60%">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.07" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id="tClip"><rect width="900" height="430" rx="16" /></clipPath>
+  </defs>
+  <g clip-path="url(#tClip)">
+  <rect width="900" height="430" fill="url(#tBg)" />
+  <rect width="900" height="430" fill="url(#tGlow)" />
+  <rect x="0" y="-80" width="900" height="80" fill="url(#scan)"><animateTransform attributeName="transform" type="translate" values="0 0;0 520" dur="5s" repeatCount="indefinite" /></rect>
+  </g>
+  <rect x="0.75" y="0.75" width="898.5" height="428.5" rx="15.5" stroke="#1E293B" stroke-width="1.5" />
+  <path d="M16 0.75 H884 A15.25 15.25 0 0 1 899.25 16 V44 H0.75 V16 A15.25 15.25 0 0 1 16 0.75 Z" fill="#0F172A" />
+  <line x1="0" y1="44" x2="900" y2="44" stroke="#1E293B" />
+  <circle cx="24" cy="22" r="6" fill="#F87171" />
+  <circle cx="44" cy="22" r="6" fill="#FBBF24" />
+  <circle cx="64" cy="22" r="6" fill="#34D399" />
+  <text x="450" y="27" text-anchor="middle" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">reviewpilot — live review run</text>
+  <rect x="790" y="12" width="92" height="20" rx="10" fill="#0F2922" stroke="#10B981" stroke-opacity="0.5" />
+  <circle cx="805" cy="22" r="4" fill="#34D399"><animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite" /></circle>
+  <text x="815" y="26" fill="#6EE7B7" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="700" letter-spacing="1">STREAMING</text>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0500;0.0700;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <animateTransform attributeName="transform" type="translate" values="-14 0;-14 0;0 0;0 0;0 0;0 0" keyTimes="0;0.0500;0.0700;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <text x="30" y="82" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">01</text>
+    <text x="62" y="82" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">$</text>
+    <text x="86" y="82" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" xml:space="preserve">webhook  pull_request.synchronize  PR #42  ✓ HMAC-SHA256 verified</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1281;0.1481;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <animateTransform attributeName="transform" type="translate" values="-14 0;-14 0;0 0;0 0;0 0;0 0" keyTimes="0;0.1281;0.1481;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <text x="30" y="116" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">02</text>
+    <text x="62" y="116" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">⏳</text>
+    <text x="86" y="116" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" xml:space="preserve">ci       waiting for selected checks: build, test  (deadline 15 min)</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2062;0.2262;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <animateTransform attributeName="transform" type="translate" values="-14 0;-14 0;0 0;0 0;0 0;0 0" keyTimes="0;0.2062;0.2262;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <text x="30" y="150" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">03</text>
+    <text x="62" y="150" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">✓</text>
+    <text x="86" y="150" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" xml:space="preserve">ci       all selected checks passed — spending LLM tokens is now worth it</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2844;0.3044;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <animateTransform attributeName="transform" type="translate" values="-14 0;-14 0;0 0;0 0;0 0;0 0" keyTimes="0;0.2844;0.3044;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <text x="30" y="184" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">04</text>
+    <text x="62" y="184" fill="#C4B5FD" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">◆</text>
+    <text x="86" y="184" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" xml:space="preserve">diff     12 files · 318 changed lines  (budget 25 files / 750 lines)</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3625;0.3825;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <animateTransform attributeName="transform" type="translate" values="-14 0;-14 0;0 0;0 0;0 0;0 0" keyTimes="0;0.3625;0.3825;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <text x="30" y="218" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">05</text>
+    <text x="62" y="218" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">◆</text>
+    <text x="86" y="218" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" xml:space="preserve">rag      4 repo lessons retrieved from review_learnings (hybrid search)</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4406;0.4606;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <animateTransform attributeName="transform" type="translate" values="-14 0;-14 0;0 0;0 0;0 0;0 0" keyTimes="0;0.4406;0.4606;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <text x="30" y="252" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">06</text>
+    <text x="62" y="252" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">✦</text>
+    <text x="86" y="252" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" xml:space="preserve">gemini   generateContent → structured JSON findings</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5188;0.5388;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <animateTransform attributeName="transform" type="translate" values="-14 0;-14 0;0 0;0 0;0 0;0 0" keyTimes="0;0.5188;0.5388;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <text x="30" y="286" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">07</text>
+    <text x="62" y="286" fill="#FBBF24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">⚑</text>
+    <text x="86" y="286" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" xml:space="preserve">validate 3 findings · 1 discarded (line not in diff) · 2 grounded</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5969;0.6169;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <animateTransform attributeName="transform" type="translate" values="-14 0;-14 0;0 0;0 0;0 0;0 0" keyTimes="0;0.5969;0.6169;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <text x="30" y="320" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">08</text>
+    <text x="62" y="320" fill="#F87171" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">✗</text>
+    <text x="86" y="320" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" xml:space="preserve">check    ReviewPilot → needs_fixes  (conclusion: failure)</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6750;0.6950;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <animateTransform attributeName="transform" type="translate" values="-14 0;-14 0;0 0;0 0;0 0;0 0" keyTimes="0;0.6750;0.6950;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <text x="30" y="354" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">09</text>
+    <text x="62" y="354" fill="#F472B6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">✉</text>
+    <text x="86" y="354" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" xml:space="preserve">slack    DM sent to PR author via SLACK_USER_MAP_JSON</text>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" calcMode="discrete" values="0 -1000;0 0;0 34;0 68;0 102;0 136;0 170;0 204;0 238;0 272;0 -1000" keyTimes="0;0.0500;0.1281;0.2062;0.2844;0.3625;0.4406;0.5188;0.5969;0.6750;0.9700" dur="16.0s" repeatCount="indefinite" />
+    <rect x="870" y="69" width="8" height="16" rx="1.5" fill="#38BDF8"><animate attributeName="opacity" values="1;0;1" dur="0.9s" repeatCount="indefinite" /></rect>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.7000;0.7200;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" />
+    <rect x="30" y="380" width="840" height="1" fill="#1E293B" />
+    <text x="30" y="404" fill="#94A3B8" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5">Result posted to the GitHub Checks tab · advisory only — maintainers stay in control of merges</text>
+  </g>
+  <rect x="0" y="426" width="900" height="4" fill="#0F172A" />
+  <rect x="0" y="426" width="0" height="4" fill="url(#tBar)"><animate attributeName="width" values="0;900;900;0" keyTimes="0;0.94;0.9700;1" dur="16.0s" repeatCount="indefinite" /></rect>
+</svg>
