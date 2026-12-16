@@ -310,6 +310,17 @@ export function computeContributorStats(runs: DashboardRunSummary[]): Contributo
     );
 }
 
+function renderAuthorCell(author?: string | null): string {
+  const clean = author?.trim();
+  if (!clean || clean === 'unknown') {
+    return '<span class="author-cell"><span class="avatar-fallback">?</span><span>unknown</span></span>';
+  }
+  const encoded = encodeURIComponent(clean);
+  const profileUrl = `https://github.com/${encoded}`;
+  const avatarUrl = `https://avatars.githubusercontent.com/${encoded}?s=64`;
+  return `<a class="author-link" href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener noreferrer"><img class="avatar" src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(clean)}" loading="lazy" /><span>${escapeHtml(clean)}</span></a>`;
+}
+
 export function renderDashboardHtml(runs: DashboardRunSummary[], now: Date = new Date()): string {
   const counts = {
     total: runs.length,
@@ -335,7 +346,7 @@ export function renderDashboardHtml(runs: DashboardRunSummary[], now: Date = new
                 ? '<span class="badge badge-pass">Clean</span>'
                 : '<span class="badge badge-warn">Needs attention</span>';
             return `<tr>
-              <td><strong>${escapeHtml(c.author)}</strong></td>
+              <td>${renderAuthorCell(c.author)}</td>
               <td class="num">${String(c.reviewed)}</td>
               <td class="num">${String(c.passes)}</td>
               <td class="num">${String(c.totalFindings)}</td>
@@ -385,7 +396,7 @@ export function renderDashboardHtml(runs: DashboardRunSummary[], now: Date = new
 
             return `<tr>
               <td><a class="pr-link" href="${escapeHtml(prUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(run.repositoryFullName)}#${String(run.pullNumber)}</a></td>
-              <td>${escapeHtml(run.prAuthor ?? 'unknown')}</td>
+              <td>${renderAuthorCell(run.prAuthor)}</td>
               <td><code>${escapeHtml(run.baseRef)}</code></td>
               <td><code class="sha">${escapeHtml(run.headSha.slice(0, 7))}</code></td>
               <td><span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span></td>
@@ -416,6 +427,10 @@ export function renderDashboardHtml(runs: DashboardRunSummary[], now: Date = new
     .sub { color: #a1a1aa; font-size: 0.85rem; margin-top: 2px; }
     .btn { display: inline-flex; align-items: center; gap: 6px; background: #18181b; color: #f4f4f5; border: 1px solid #27272a; padding: 8px 14px; border-radius: 8px; cursor: pointer; text-decoration: none; font-size: 0.85rem; font-weight: 500; }
     .btn:hover { background: #27272a; }
+    .author-link, .author-cell { display: inline-flex; align-items: center; gap: 8px; color: #f4f4f5; text-decoration: none; font-weight: 500; }
+    .author-link:hover { color: #818cf8; text-decoration: underline; }
+    .avatar { width: 24px; height: 24px; border-radius: 9999px; border: 1px solid #27272a; object-fit: cover; flex-shrink: 0; }
+    .avatar-fallback { width: 24px; height: 24px; border-radius: 9999px; border: 1px solid #27272a; background: #18181b; color: #a1a1aa; display: inline-grid; place-items: center; font-size: 0.72rem; font-weight: 600; flex-shrink: 0; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .card { background: rgba(24, 24, 27, 0.55); border: 1px solid #27272a; border-radius: 12px; padding: 16px 18px; }
     .card-featured { background: linear-gradient(135deg, #6366f1 0%, #9333ea 55%, #312e81 100%); border-color: rgba(165, 180, 252, 0.35); }
