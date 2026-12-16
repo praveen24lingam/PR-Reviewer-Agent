@@ -144,24 +144,58 @@ function getBadgeInfo(run: DashboardRunSummary): { label: string; cls: string } 
   return { label: run.status.replaceAll('_', ' '), cls: 'badge-info' };
 }
 
-function buildHeatmapCells(runs: DashboardRunSummary[], now: Date): string {
+function buildDailyActivity(
+  runs: DashboardRunSummary[],
+  now: Date,
+): Array<{ date: string; count: number; level: number }> {
   const countsByDay = new Map<string, number>();
   for (const run of runs) {
     const key = run.startedAt.toISOString().slice(0, 10);
     countsByDay.set(key, (countsByDay.get(key) ?? 0) + 1);
   }
 
-  const cells: string[] = [];
+  const days: Array<{ date: string; count: number; level: number }> = [];
   for (let offset = 29; offset >= 0; offset -= 1) {
     const day = new Date(now.getTime() - offset * 86_400_000);
     const key = day.toISOString().slice(0, 10);
     const count = countsByDay.get(key) ?? 0;
     const level = count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : 3;
-    cells.push(
-      `<div class="hm-cell hm-${String(level)}" title="${escapeHtml(key)}: ${String(count)} review(s)"></div>`,
-    );
+    days.push({ date: key, count, level });
   }
-  return cells.join('');
+  return days;
+}
+
+function buildHeatmapCells(runs: DashboardRunSummary[], now: Date): string {
+  return buildDailyActivity(runs, now)
+    .map(
+      ({ date, count, level }) =>
+        `<div class="hm-cell hm-${String(level)}" title="${escapeHtml(date)}: ${String(count)} review(s)"></div>`,
+    )
+    .join('');
+}
+
+export function buildDashboardPayload(runs: DashboardRunSummary[], now: Date = new Date()) {
+  return {
+    generatedAt: now.toISOString(),
+    summary: {
+      total: runs.length,
+      pass: runs.filter((r) => r.status === 'completed' && r.result?.outcome === 'pass').length,
+      humanReview: runs.filter(
+        (r) => r.status === 'completed' && r.result?.outcome === 'needs_human_review',
+      ).length,
+      fixes: runs.filter((r) => r.status === 'completed' && r.result?.outcome === 'needs_fixes')
+        .length,
+      active: runs.filter((r) => ['queued', 'waiting_for_ci', 'reviewing'].includes(r.status))
+        .length,
+    },
+    dailyActivity: buildDailyActivity(runs, now),
+    contributors: computeContributorStats(runs),
+    runs: runs.map((run) => ({
+      ...run,
+      startedAt: run.startedAt.toISOString(),
+      completedAt: run.completedAt ? run.completedAt.toISOString() : null,
+    })),
+  };
 }
 
 export interface ContributorStats {
@@ -459,7 +493,7 @@ function isTokenAuthorized(req: DashboardRequest, expectedToken: string): boolea
 }
 
 /**
- * Serves a read-only HTML dashboard at GET /dashboard.
+ * Serves a read-only HTML dashboard at GET /dashboard and JSON telemetry at GET /api/dashboard.
  * When DASHBOARD_TOKEN is set, requires Bearer or ?token= authentication before querying the DB.
  */
 export function createDashboardHandler(
@@ -469,31 +503,63 @@ export function createDashboardHandler(
   const expectedToken = options.token?.trim();
 
   return async (req: DashboardRequest, res: HealthResponse): Promise<boolean> => {
+    const pathname = (req.url ?? '/').split('?')[0];
+    const isHtmlRoute = pathname === '/dashboard';
+    const isApiRoute = pathname === '/api/dashboard';
+
+    if (!isHtmlRoute && !isApiRoute) {
+      return false;
+    }
+
+    if (isApiRoute && req.method === 'OPTIONS') {
+      res.statusCode = 204;
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+      res.end('');
+      return true;
+    }
+
     if (req.method !== 'GET') {
       return false;
     }
 
-    const pathname = (req.url ?? '/').split('?')[0];
-    if (pathname !== '/dashboard') {
-      return false;
+    if (isApiRoute) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cache-Control', 'no-store');
     }
 
     if (expectedToken && !isTokenAuthorized(req, expectedToken)) {
       res.statusCode = 401;
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.end('<h1>401 Unauthorized</h1><p>Valid DASHBOARD_TOKEN required.</p>');
+      if (isApiRoute) {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ error: 'Valid DASHBOARD_TOKEN required' }));
+      } else {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end('<h1>401 Unauthorized</h1><p>Valid DASHBOARD_TOKEN required.</p>');
+      }
       return true;
     }
 
     try {
       const runs = await dataSource.listRecentRuns(50);
       res.statusCode = 200;
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.end(renderDashboardHtml(runs, options.now?.()));
+      if (isApiRoute) {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify(buildDashboardPayload(runs, options.now?.())));
+      } else {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(renderDashboardHtml(runs, options.now?.()));
+      }
     } catch {
       res.statusCode = 503;
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.end('<h1>Dashboard temporarily unavailable</h1>');
+      if (isApiRoute) {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ error: 'Dashboard temporarily unavailable' }));
+      } else {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end('<h1>Dashboard temporarily unavailable</h1>');
+      }
     }
     return true;
   };
