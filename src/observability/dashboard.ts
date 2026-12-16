@@ -33,8 +33,22 @@ export interface DashboardRunSummary {
   completedAt: Date | null;
 }
 
+export interface DashboardLearning {
+  id: string;
+  repositoryFullName: string;
+  pullNumber: number;
+  filePath: string;
+  kind: string;
+  title: string;
+  lesson: string;
+  author: string | null;
+  score: number;
+  createdAt: Date;
+}
+
 export interface DashboardDataSource {
   listRecentRuns(limit: number): Promise<DashboardRunSummary[]>;
+  listRecentLearnings?(limit: number): Promise<DashboardLearning[]>;
 }
 
 export interface DashboardOptions {
@@ -128,6 +142,25 @@ export function createPrismaDashboardDataSource(prisma: PrismaClient): Dashboard
         completedAt: row.completedAt,
       }));
     },
+    async listRecentLearnings(limit: number): Promise<DashboardLearning[]> {
+      const rows = await prisma.reviewLearning.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        select: {
+          id: true,
+          repositoryFullName: true,
+          pullNumber: true,
+          filePath: true,
+          kind: true,
+          title: true,
+          lesson: true,
+          author: true,
+          score: true,
+          createdAt: true,
+        },
+      });
+      return rows;
+    },
   };
 }
 
@@ -174,7 +207,22 @@ function buildHeatmapCells(runs: DashboardRunSummary[], now: Date): string {
     .join('');
 }
 
-export function buildDashboardPayload(runs: DashboardRunSummary[], now: Date = new Date()) {
+export function buildDashboardPayload(
+  runs: DashboardRunSummary[],
+  now: Date = new Date(),
+  learnings: DashboardLearning[] = [],
+) {
+  const durationsSec = runs
+    .filter((r) => r.completedAt !== null)
+    .map((r) =>
+      Math.max(0, Math.round(((r.completedAt?.getTime() ?? 0) - r.startedAt.getTime()) / 1000)),
+    );
+  const avgReviewSeconds =
+    durationsSec.length > 0
+      ? Math.round(durationsSec.reduce((sum, s) => sum + s, 0) / durationsSec.length)
+      : null;
+  const totalFindings = runs.reduce((sum, r) => sum + (r.result?.findings?.length ?? 0), 0);
+
   return {
     generatedAt: now.toISOString(),
     summary: {
@@ -187,9 +235,15 @@ export function buildDashboardPayload(runs: DashboardRunSummary[], now: Date = n
         .length,
       active: runs.filter((r) => ['queued', 'waiting_for_ci', 'reviewing'].includes(r.status))
         .length,
+      avgReviewSeconds,
+      totalFindings,
     },
     dailyActivity: buildDailyActivity(runs, now),
     contributors: computeContributorStats(runs),
+    learnings: learnings.map((l) => ({
+      ...l,
+      createdAt: l.createdAt.toISOString(),
+    })),
     runs: runs.map((run) => ({
       ...run,
       startedAt: run.startedAt.toISOString(),
@@ -542,11 +596,16 @@ export function createDashboardHandler(
     }
 
     try {
-      const runs = await dataSource.listRecentRuns(50);
+      const [runs, learnings] = await Promise.all([
+        dataSource.listRecentRuns(50),
+        isApiRoute && dataSource.listRecentLearnings
+          ? dataSource.listRecentLearnings(50)
+          : Promise.resolve([]),
+      ]);
       res.statusCode = 200;
       if (isApiRoute) {
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.end(JSON.stringify(buildDashboardPayload(runs, options.now?.())));
+        res.end(JSON.stringify(buildDashboardPayload(runs, options.now?.(), learnings)));
       } else {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.end(renderDashboardHtml(runs, options.now?.()));
